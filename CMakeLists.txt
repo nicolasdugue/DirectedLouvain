@@ -10,7 +10,8 @@
 #                          over HTTPS). `pip install .` builds the same package (pyproject.toml).
 #   -DDL_BUILD_TESTS=ON    C++ unit tests (Catch2, downloaded over HTTPS), run with ctest
 #   -DDL_SANITIZE=ON       AddressSanitizer + UndefinedBehaviorSanitizer (GCC/Clang)
-cmake_minimum_required(VERSION 3.15)
+# 3.18: first version with the Development.Module component of FindPython3 (DL_BUILD_PYTHON)
+cmake_minimum_required(VERSION 3.18)
 project(directedlouvain VERSION 0.9.0 LANGUAGES CXX)
 
 option(DL_BUILD_CLI    "Build the command-line tools (community, hierarchy)" ON)
@@ -52,6 +53,10 @@ endif()
 
 
 if(DL_SANITIZE)
+    if(NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        message(FATAL_ERROR "DL_SANITIZE=ON needs GCC or Clang (ASan + UBSan flags); "
+                            "compiler found: ${CMAKE_CXX_COMPILER_ID}")
+    endif()
     add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
     add_link_options(-fsanitize=address,undefined)
     target_compile_options(directedlouvain_core PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)
