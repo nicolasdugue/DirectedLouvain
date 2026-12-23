@@ -17,6 +17,7 @@
     "modularity": 0.386293,
     "quality": 0.320145,
     "quality_gamma": 2.0,
+    "seed": null,
     "verbose_levels": [
       {
         "arcs": 16064,

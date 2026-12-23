@@ -60,6 +60,7 @@ def summarize(case, result):
         "modularity": info.modularity,
         "quality": info.quality,
         "quality_gamma": info.quality_gamma,
+        "seed": info.seed,
         "verbose_levels": info.verbose_levels,
     }
     summary["stdout_sha256"] = sha256(result.stdout)

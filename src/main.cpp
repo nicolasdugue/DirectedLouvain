@@ -24,7 +24,12 @@ int main(int argc, char ** argv) {
     parse_args(argc, argv);
 
     // Creating Community object
-    Community *c = new Community(filename, precision, gamma, reproducibility, renumbering, randomized);
+    Community *c = seed_given
+        ? new Community(filename, precision, resolution, reproducibility, renumbering, randomized, seed)
+        : new Community(filename, precision, resolution, reproducibility, renumbering, randomized);
+    // The seed is always reported in random mode, so that any run can be replayed with -S
+    if (c->is_randomized())
+        cerr << "seed: " << c->get_seed() << endl;
 
     auto end = chrono::high_resolution_clock::now();
     // Displaying time (seconds) needed to renumber and load graph
