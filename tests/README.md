@@ -5,19 +5,17 @@ Stratégie complète : [roadmap/WORKFLOW.md §2](../roadmap/WORKFLOW.md#2-strat�
 ## Lancer les tests
 
 ```bash
-make                                   # construit bin/community (binaire testé)
+cmake -B build -DDL_BUILD_TESTS=ON -DDL_BUILD_PYTHON=ON   # CLI, module Python, tests C++
+cmake --build build -j
 pip install -r tests/requirements.txt
-pytest                                 # golden + propriétés + CLI + oracle (~5 s)
+pytest                                 # golden + propriétés + CLI + oracle + module Python (~5 s)
 pytest -m slow                         # tests statistiques (nightly en CI)
+ctest --test-dir build --output-on-failure   # tests unitaires C++ (Catch2, téléchargé par CMake)
 ```
 
-Tests unitaires C++ (Catch2, téléchargé par CMake) :
-
-```bash
-cmake -S tests/cpp -B build-tests -DCMAKE_BUILD_TYPE=Debug
-cmake --build build-tests -j
-ctest --test-dir build-tests --output-on-failure
-```
+Le binaire testé est cherché dans `bin/` (wrapper `make`, déprécié) puis dans `build/bin/`.
+Sans `-DDL_BUILD_PYTHON=ON`, les tests du module Python sont ignorés. Sanitizers :
+`cmake -B build-asan -DCMAKE_BUILD_TYPE=Debug -DDL_SANITIZE=ON -DDL_BUILD_TESTS=ON`.
 
 Tester un autre binaire (par exemple compilé avec sanitizers) : `DL_COMMUNITY_BIN=/chemin/vers/community pytest`.
 
@@ -25,7 +23,7 @@ Tester un autre binaire (par exemple compilé avec sanitizers) : `DL_COMMUNITY_B
 
 | Fichier | Rôle |
 |---|---|
-| `cases.json` | Manifeste des cas golden : graphe, options CLI (toujours `-s`, déterministe), type de sortie, `expect: crash` pour les bugs connus figés |
+| `cases.json` | Manifeste des cas golden : graphe, options CLI (`-s` déterministe, ou `-S <seed>`), type de sortie, `expect: crash` pour les bugs connus figés |
 | `golden/<id>.stdout` | Sortie standard exacte de référence (comparée octet pour octet) |
 | `golden/<id>.json` | Résumé lisible : niveaux, Q rapportée, Q de l'oracle par niveau, tailles. C'est ce qu'on relit dans une PR |
 | `golden/_meta.json` | Commit qui a produit les références |

@@ -49,3 +49,6 @@ python-binding/build/*
 build-tests*/
 .pytest_cache/
 __pycache__/
+
+# CMake build directory
+/build/

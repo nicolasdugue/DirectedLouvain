@@ -1,29 +1,26 @@
 # [Python binding](#pythonbinding)                       
 
 ---
-## Add [pybind11](https://github.com/pybind/pybind11) submodule
+## Build the `python` module
 
-`pybind11` is included as a submodule of this project. Thus, in order to bind our `C++` implementation with `python3`, first do the following:
+From the root of the repository (no submodule needed: pybind11 is found on the system or
+downloaded over HTTPS by CMake):
 
-    git submodule init
-    git submodule update
+    cmake -B build -DDL_BUILD_PYTHON=ON
+    cmake --build build -j
 
-This is the only step needed to be able to use [`pybind11`](https://github.com/pybind/pybind11).
+The module is in `build/python/`. Add this directory to `PYTHONPATH` (or copy the `.so` file
+next to your script), then `import directedlouvain`. A `pip install` is planned (roadmap issue 04).
 
-### Create `python` library 
+The library is minimalist on purpose, with the following methods:
 
-The next step requires [`cmake`](https://cmake.org/) and can be easily reproduced using the following steps:
-
-    mkdir -p build && cd build
-    cmake ..
-    make
-
-That's all folks! After these steps you should see a `.so` file added to the `build` directory. Now any `python` program 
-**started from this directory** can import `directedlouvain`. To work from another directory you can simply copy the `.so` file into it. The library is minimalist on purpose, with the following methods: 
-
-+ `init`: creates a `Community` object from a graph (edgelist or binary)
-+ `run`: computes communities using Directed Louvain algorithm and returns the number of levels computed
-+ `modularity`: computes he modularity of the last hierarchical level
-+ `print_level`: displays the community structure at some given level (between 0 and the value returned by run()-1, which is the last level of the structure)
++ `Community(filename, precision=0.0001, gamma=1, reproducibility=False, renumbering=True, random=True, seed=None)`:
+  creates a `Community` object from a graph (edgelist or binary)
++ `run(verbose=False, display_level=-1, filename_part="")`: computes communities using Directed Louvain
+  algorithm and returns the number of levels computed
++ `modularity(gamma=1)`: directed modularity of the last level; `quality()`: the optimised function (with the object's gamma)
++ `get_seed()`: seed of the random order (pass it back as `seed=` to replay the run)
++ `last_level()`, `get_level(level)`: dictionaries `node -> community`
++ `print_level(level)`: displays the community structure at some given level (between 0 and the value returned by run()-1, which is the last level of the structure)
 
 More information about these methods (and their arguments) can be found inside the `python-use.py` file. 

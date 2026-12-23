@@ -3,10 +3,10 @@
  * - https://pybind11.readthedocs.io/en/latest/basics.html#default-args
  */
 #include "../include/community.hpp"
-#include "../extern/pybind11/include/pybind11/pybind11.h"
-#include "../extern/pybind11/include/pybind11/operators.h"
-#include "../extern/pybind11/include/pybind11/iostream.h"
-#include "../extern/pybind11/include/pybind11/stl.h"
+#include <pybind11/pybind11.h>
+#include <pybind11/operators.h>
+#include <pybind11/iostream.h>
+#include <pybind11/stl.h>
 
 namespace py = pybind11;
 

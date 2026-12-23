@@ -19,8 +19,15 @@ CASES_FILE = REPO_ROOT / "tests" / "cases.json"
 
 
 def community_binary() -> Path:
-    """Path to the binary under test (override with $DL_COMMUNITY_BIN)."""
-    return Path(os.environ.get("DL_COMMUNITY_BIN", REPO_ROOT / "bin" / "community"))
+    """Path to the binary under test: $DL_COMMUNITY_BIN, else bin/community (make),
+    else build/bin/community (cmake -B build). On Windows the .exe suffix is added."""
+    if "DL_COMMUNITY_BIN" in os.environ:
+        return Path(os.environ["DL_COMMUNITY_BIN"])
+    suffix = ".exe" if os.name == "nt" else ""
+    candidates = [REPO_ROOT / "bin" / f"community{suffix}",
+                  REPO_ROOT / "build" / "bin" / f"community{suffix}",
+                  REPO_ROOT / "build" / "bin" / "Release" / f"community{suffix}"]
+    return next((c for c in candidates if c.exists()), candidates[0])
 
 
 @dataclass

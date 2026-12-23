@@ -59,6 +59,8 @@ def test_default_level_is_full_tree(tmp_path):
 def test_missing_input_file_is_a_clean_error(tmp_path):
     proc = run(["-f", "does_not_exist.txt"], tmp_path)
     assert proc.returncode == 1
+    # rc 1 alone is not enough: a sanitizer also exits with 1 when it catches the crash
+    assert "does_not_exist.txt" in proc.stderr and "Sanitizer" not in proc.stderr
 
 
 @pytest.mark.xfail(reason="KNOWN BUG: '-f' without value aborts with std::out_of_range")
