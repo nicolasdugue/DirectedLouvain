@@ -63,4 +63,4 @@ Ils sont **documentés, pas corrigés** par l'issue 00. Chacun est verrouillé p
 | Graphe vide : segfault | `cases.json` (`expect: crash`) | 20 |
 | `~Community()` sans `run()` : `delete` d'un pointeur non initialisé | `cpp` `[.known-bug]` (caché, comportement indéfini) | 20 |
 | Constructeurs par liste d'adjacence : `weighted` non initialisé | `cpp` `[.known-bug]` | 20 |
-| CLI : fichier absent ou `-f` sans valeur font un `abort` ; `-g` sans valeur ignoré | `test_cli.py` (xfail) | 20 |
+| CLI : fichier absent fait un `abort` (ou un segfault en Release). `-f` / `-g` sans valeur : corrigés par l'issue 03 | `test_cli.py` (xfail) | 20 |

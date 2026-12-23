@@ -2,7 +2,6 @@
 #include <cstring>
 
 #include <fcntl.h>
-#include <unistd.h>
 
 #include <sys/mman.h>
 #include "../include/graph.hpp"
