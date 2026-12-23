@@ -7,7 +7,7 @@
 | **Milestone** | v1.1 – Python installable |
 | **Dépend de** | 06, 07, 08 |
 | **Bloque** | 13, 14 |
-| **Issue GitHub** | _à créer_ |
+| **Issue GitHub** | [#27](https://github.com/nicolasdugue/DirectedLouvain/issues/27) |
 | **Branche** | `feat/12-adapters` |
 
 ## Problème

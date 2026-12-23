@@ -7,7 +7,7 @@
 | **Milestone** | v1.2 – Usage avancé et doc |
 | **Dépend de** | 08, 12 (métriques de flux) |
 | **Bloque** | 15 |
-| **Issue GitHub** | _à créer_ |
+| **Issue GitHub** | [#29](https://github.com/nicolasdugue/DirectedLouvain/issues/29) |
 | **Branche** | `feat/14-plot` |
 
 ## Problème

@@ -7,7 +7,7 @@
 | **Milestone** | v1.1 – Python installable |
 | **Dépend de** | 07 |
 | **Bloque** | 09, 14, 15 |
-| **Issue GitHub** | _à créer_ (lien avec #10, #13) |
+| **Issue GitHub** | [#23](https://github.com/nicolasdugue/DirectedLouvain/issues/23) — (lien avec #10, #13) |
 | **Branche** | `feat/08-hierarchy` |
 
 ## Problème

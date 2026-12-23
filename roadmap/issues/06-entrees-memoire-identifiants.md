@@ -7,7 +7,7 @@
 | **Milestone** | v1.1 – Python installable |
 | **Dépend de** | 00, 03 |
 | **Bloque** | 07, 12 |
-| **Issue GitHub** | _à créer_ (lien avec #7) |
+| **Issue GitHub** | [#21](https://github.com/nicolasdugue/DirectedLouvain/issues/21) — (lien avec #7) |
 | **Branche** | `feat/06-in-memory-input` |
 
 ## Problème

@@ -6,7 +6,7 @@
 | **Type / zone** | `build` · `ecosystem` |
 | **Milestone** | v1.3 – Écosystème et visualisation |
 | **Dépend de** | 04 (sdist publié sur PyPI) |
-| **Issue GitHub** | _à créer_ |
+| **Issue GitHub** | [#20](https://github.com/nicolasdugue/DirectedLouvain/issues/20) |
 | **Branche** | — (PR sur `conda-forge/staged-recipes`, pas dans ce dépôt) |
 
 ## Problème

@@ -7,7 +7,7 @@
 | **Milestone** | v1.0 – Fondations |
 | **Dépend de** | 00 |
 | **Bloque** | 10 (multi-runs, consensus), tests statistiques, 16 |
-| **Issue GitHub** | _à créer_ |
+| **Issue GitHub** | [#17](https://github.com/nicolasdugue/DirectedLouvain/issues/17) |
 | **Branche** | `feat/02-seed` |
 
 ## Problème

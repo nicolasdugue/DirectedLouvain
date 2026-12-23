@@ -6,7 +6,7 @@
 | **Type / zone** | `feature` · `cpp-core` |
 | **Milestone** | v2.0 – Algorithmique |
 | **Dépend de** | 00, 01, 02 (tests statistiques indispensables) |
-| **Issue GitHub** | _à créer_ |
+| **Issue GitHub** | [#31](https://github.com/nicolasdugue/DirectedLouvain/issues/31) |
 | **Branche** | `feat/16-leiden-refinement` |
 
 ## Problème

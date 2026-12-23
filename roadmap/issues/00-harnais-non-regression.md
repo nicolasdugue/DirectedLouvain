@@ -7,7 +7,7 @@
 | **Milestone** | v1.0 – Fondations |
 | **Dépend de** | — |
 | **Bloque** | toutes les autres issues |
-| **Issue GitHub** | _à créer_ |
+| **Issue GitHub** | [#15](https://github.com/nicolasdugue/DirectedLouvain/issues/15) |
 | **Branche** | `tests/00-non-regression` |
 
 ## Problème

@@ -6,7 +6,7 @@
 | **Type / zone** | `performance` · `cpp-core` |
 | **Milestone** | v2.0 – Algorithmique |
 | **Dépend de** | 00 (benchmarks), 02 (déterminisme), 03 |
-| **Issue GitHub** | _à créer_ (lien avec #2, #6) |
+| **Issue GitHub** | [#32](https://github.com/nicolasdugue/DirectedLouvain/issues/32) — (lien avec #2, #6) |
 | **Branche** | `perf/17-...` (une par sous-issue) |
 
 ## Problème

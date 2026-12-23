@@ -7,7 +7,7 @@
 | **Milestone** | v1.0 – Fondations |
 | **Dépend de** | 00 |
 | **Bloque** | 04, 05, CI multi-OS de toutes les issues |
-| **Issue GitHub** | _à créer_ (lien avec #3, #5, #12, #13) |
+| **Issue GitHub** | [#18](https://github.com/nicolasdugue/DirectedLouvain/issues/18) — (lien avec #3, #5, #12, #13) |
 | **Branche** | `build/03-cmake` |
 
 ## Problème

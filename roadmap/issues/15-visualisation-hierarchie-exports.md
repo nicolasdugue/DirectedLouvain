@@ -6,7 +6,7 @@
 | **Type / zone** | `feature` · `viz`, `ecosystem` |
 | **Milestone** | v1.3 – Écosystème et visualisation |
 | **Dépend de** | 08, 10, 14 |
-| **Issue GitHub** | _à créer_ |
+| **Issue GitHub** | [#30](https://github.com/nicolasdugue/DirectedLouvain/issues/30) |
 | **Branche** | `feat/15-hierarchy-viz` |
 
 ## Problème

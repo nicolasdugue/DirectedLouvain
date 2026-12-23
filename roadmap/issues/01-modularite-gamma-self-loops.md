@@ -7,7 +7,7 @@
 | **Milestone** | v1.0 – Fondations |
 | **Dépend de** | 00, 18 |
 | **Bloque** | 07 (`modularity(G, partition)`), 10 (balayage de γ), 12 (métriques) |
-| **Issue GitHub** | à rattacher à **#11** (ouverte depuis 2023) |
+| **Issue GitHub** | [#16](https://github.com/nicolasdugue/DirectedLouvain/issues/16) — à rattacher à **#11** (ouverte depuis 2023) |
 | **Branche** | `fix/01-modularity` |
 
 ## Problème

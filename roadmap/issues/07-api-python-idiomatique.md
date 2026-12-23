@@ -7,7 +7,7 @@
 | **Milestone** | v1.1 – Python installable |
 | **Dépend de** | 01, 02, 06 |
 | **Bloque** | 08, 10, 12, 14 |
-| **Issue GitHub** | _à créer_ |
+| **Issue GitHub** | [#22](https://github.com/nicolasdugue/DirectedLouvain/issues/22) |
 | **Branche** | `feat/07-python-api` |
 
 ## Problème

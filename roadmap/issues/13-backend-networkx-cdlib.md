@@ -6,7 +6,7 @@
 | **Type / zone** | `feature` · `ecosystem` |
 | **Milestone** | v1.3 – Écosystème et visualisation |
 | **Dépend de** | 04, 12 |
-| **Issue GitHub** | _à créer_, et issues ou PR côté NetworkX et cdlib |
+| **Issue GitHub** | [#28](https://github.com/nicolasdugue/DirectedLouvain/issues/28) —, et issues ou PR côté NetworkX et cdlib |
 | **Branche** | `feat/13-nx-backend` |
 
 ## Problème

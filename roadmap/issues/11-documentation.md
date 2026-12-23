@@ -6,7 +6,7 @@
 | **Type / zone** | `docs` |
 | **Milestone** | v1.2 – Usage avancé et doc (socle dès v1.1) |
 | **Dépend de** | 03 (génération en CI), 07 (API à documenter) |
-| **Issue GitHub** | _à créer_ (répond à #4, #5, #12) |
+| **Issue GitHub** | [#26](https://github.com/nicolasdugue/DirectedLouvain/issues/26) — (répond à #4, #5, #12) |
 | **Branche** | `docs/11-site` |
 
 ## Problème

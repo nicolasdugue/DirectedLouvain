@@ -6,7 +6,7 @@
 | **Type / zone** | `feature` · `cli` |
 | **Milestone** | v1.2 – Usage avancé et doc |
 | **Dépend de** | 03, 08 (même sémantique de niveaux) |
-| **Issue GitHub** | _à créer_ (lien avec #4, #5) |
+| **Issue GitHub** | [#24](https://github.com/nicolasdugue/DirectedLouvain/issues/24) — (lien avec #4, #5) |
 | **Branche** | `feat/09-cli-output` |
 
 ## Problème

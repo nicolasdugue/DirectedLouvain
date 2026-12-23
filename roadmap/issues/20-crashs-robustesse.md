@@ -6,7 +6,7 @@
 | **Type / zone** | `bug` · `cpp-core`, `cli` |
 | **Milestone** | v1.0 – Fondations |
 | **Dépend de** | 00 |
-| **Issue GitHub** | _à créer_ (lien probable avec #13) |
+| **Issue GitHub** | [#35](https://github.com/nicolasdugue/DirectedLouvain/issues/35) — (lien probable avec #13) |
 | **Branche** | `fix/20-crashes` (découpable en une PR par point) |
 
 ## Problèmes (tous reproduits par un test)

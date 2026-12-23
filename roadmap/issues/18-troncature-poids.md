@@ -7,7 +7,7 @@
 | **Milestone** | v1.0 – Fondations |
 | **Dépend de** | 00 (trouvé par le harnais) |
 | **Bloque** | 01 (l'analyse de l'issue GitHub #11 en dépend : son graphe a des poids 2.5) |
-| **Issue GitHub** | _à créer_ |
+| **Issue GitHub** | [#33](https://github.com/nicolasdugue/DirectedLouvain/issues/33) |
 | **Branche** | `fix/18-weight-truncation` |
 
 ## Problème

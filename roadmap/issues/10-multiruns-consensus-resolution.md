@@ -6,7 +6,7 @@
 | **Type / zone** | `feature` · `python` (et `cli` pour `--n-runs`) |
 | **Milestone** | v1.2 – Usage avancé et doc |
 | **Dépend de** | 01, 02, 07, 08 |
-| **Issue GitHub** | _à créer_ |
+| **Issue GitHub** | [#25](https://github.com/nicolasdugue/DirectedLouvain/issues/25) |
 | **Branche** | `feat/10-ensembles` |
 
 ## Problème

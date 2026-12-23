@@ -6,7 +6,7 @@
 | **Type / zone** | `bug` · `cpp-core`, `cli` |
 | **Milestone** | v1.0 – Fondations |
 | **Dépend de** | 00 |
-| **Issue GitHub** | _à créer_ |
+| **Issue GitHub** | [#34](https://github.com/nicolasdugue/DirectedLouvain/issues/34) |
 | **Branche** | `fix/19-bin-weighted` |
 
 ## Problème
