@@ -1,0 +1,45 @@
+{
+  "expect": "ok",
+  "graph": "sbm_planted_300.txt",
+  "graph_sha256": "8113c3c431b88bcc33bf5f7c9bac8c326170ced80d9bc8242d3e4f89db35db2c",
+  "id": "sbm_planted_300_seed7",
+  "options": [
+    "--seed",
+    "7",
+    "-l",
+    "-1"
+  ],
+  "returncode": 0,
+  "stderr": {
+    "levels_computed": 3,
+    "modularity": 0.679233,
+    "quality": 0.679233,
+    "quality_gamma": 1.0,
+    "seed": 7,
+    "verbose_levels": []
+  },
+  "stdout_sha256": "5343df471a27adfa68774d3f40ff6826677e3d6e2b79cbd1d7fae2a587302249",
+  "tree": {
+    "block_sizes": [
+      300,
+      6,
+      5
+    ],
+    "blocks": 3,
+    "communities_per_level": [
+      6,
+      5,
+      5
+    ],
+    "oracle_modularity_per_level": [
+      0.6344393906236849,
+      0.6792329265213366,
+      0.6792329265213366
+    ],
+    "oracle_quality_per_level": [
+      0.6344393906236849,
+      0.6792329265213366,
+      0.6792329265213366
+    ]
+  }
+}
