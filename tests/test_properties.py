@@ -136,11 +136,11 @@ class TestTreeStructure:
                     f"le bloc {k} doit avoir une ligne par communauté du bloc {k - 1}"
 
     def test_reported_modularity_matches_oracle(self, golden_runs, case_id):
-        """La modularité finale affichée sur stderr est la vraie modularité de la partition affichée.
+        """La ligne "modularity: X" de stderr est la modularité dirigée STANDARD (gamma = 1)
+        de la partition finale, quelle que soit l'option -g.
 
-        On recalcule Q_d en Python (oracle) sur la partition finale et on compare.
-        ATTENTION : la valeur affichée ignore gamma (bug documenté dans roadmap/issues/01),
-        on la compare donc à Q_d calculée avec gamma = 1, quelle que soit l'option -g.
+        C'est la valeur à citer dans un article : elle ne dépend pas du paramètre de résolution.
+        On la recalcule avec l'oracle Python (gamma = 1) sur la partition affichée.
         """
         case, summary, blocks = golden_runs[case_id]
         if not displays_full_tree(case):
@@ -149,6 +149,22 @@ class TestTreeStructure:
         final_partition = compose_levels(blocks)[-1]
         expected = directed_modularity(src, dst, weights, final_partition, gamma=1.0)
         assert summary["stderr"]["modularity"] == pytest.approx(expected, abs=REPORTED_DIGITS_TOL)
+
+    def test_reported_quality_matches_oracle(self, golden_runs, case_id):
+        """La ligne "quality (gamma=g): X" de stderr est la fonction réellement optimisée,
+        Q_d^gamma, de la partition finale (roadmap issue 01).
+
+        Avant la correction, cette ligne n'existait pas et la valeur affichée ignorait gamma.
+        """
+        case, summary, blocks = golden_runs[case_id]
+        if not displays_full_tree(case):
+            pytest.skip("sortie partielle (-l k)")
+        gamma = gamma_of(case["options"])
+        src, dst, weights = read_edgelist(DATA_DIR / case["graph"])
+        final_partition = compose_levels(blocks)[-1]
+        assert summary["stderr"].get("quality_gamma") == gamma
+        expected = directed_modularity(src, dst, weights, final_partition, gamma)
+        assert summary["stderr"].get("quality") == pytest.approx(expected, abs=REPORTED_DIGITS_TOL)
 
     def test_quality_never_decreases_across_levels(self, golden_runs, case_id):
         """D'un niveau de la hiérarchie au suivant, la fonction optimisée ne baisse jamais.
@@ -167,23 +183,42 @@ class TestTreeStructure:
         assert all(after >= before - 1e-9 for before, after in zip(per_level, per_level[1:])), per_level
 
     def test_verbose_modularity_matches_oracle(self, golden_runs, case_id, request):
-        """En mode -v, chaque ligne "modularity increased from X to Y" donne le vrai Q du niveau.
+        """En mode -v, chaque ligne "... increased from X to Y" donne la vraie valeur du niveau.
 
-        Le programme calcule Y en ajoutant les gains successifs : s'il y a une erreur dans
-        le calcul des gains, Y s'écarte de la vraie modularité. Seulement pour les cas
-        lancés avec -v et gamma = 1.
+        Y est la fonction optimisée, Q_d^gamma (Q_d standard si gamma = 1), de la partition
+        obtenue à ce niveau. Le programme calcule Y en ajoutant les gains successifs à X :
+        s'il y a une erreur dans les gains, ou si X et les gains ne mesurent pas la même chose
+        (cas de gamma != 1 avant la roadmap issue 01), Y s'écarte de la vraie valeur.
         """
         if case_id in VERBOSE_DRIFT_KNOWN_BUG:
             request.node.add_marker(pytest.mark.xfail(strict=True, reason=VERBOSE_DRIFT_KNOWN_BUG[case_id]))
         case, summary, blocks = golden_runs[case_id]
         verbose_levels = summary["stderr"]["verbose_levels"]
-        if not verbose_levels or gamma_of(case["options"]) != 1.0:
-            pytest.skip("nécessite -v et gamma = 1")
+        if not verbose_levels:
+            pytest.skip("nécessite -v")
+        gamma = gamma_of(case["options"])
         src, dst, weights = read_edgelist(DATA_DIR / case["graph"])
         for level, partition in zip(verbose_levels, compose_levels(blocks)):
-            expected = directed_modularity(src, dst, weights, partition, gamma=1.0)
+            expected = directed_modularity(src, dst, weights, partition, gamma)
             assert level["modularity_after"] == pytest.approx(expected, abs=REPORTED_DIGITS_TOL), \
                 f"niveau {level['level']}"
+
+    def test_aggregation_preserves_quality(self, golden_runs, case_id, request):
+        """Agréger le graphe (une communauté devient un nœud) ne change pas la valeur de la partition.
+
+        En mode -v : la valeur de départ du niveau k+1 (X, calculée sur le graphe agrégé)
+        doit égaler la valeur d'arrivée du niveau k (Y). Ce test est très sensible au
+        traitement des self-loops, puisque les arcs internes deviennent des self-loops.
+        """
+        if case_id in VERBOSE_DRIFT_KNOWN_BUG:
+            request.node.add_marker(pytest.mark.xfail(strict=True, reason=VERBOSE_DRIFT_KNOWN_BUG[case_id]))
+        _, summary, _ = golden_runs[case_id]
+        verbose_levels = summary["stderr"]["verbose_levels"]
+        if len(verbose_levels) < 2:
+            pytest.skip("nécessite -v et au moins deux niveaux")
+        for previous, current in zip(verbose_levels, verbose_levels[1:]):
+            assert current["modularity_before"] == pytest.approx(previous["modularity_after"], abs=REPORTED_DIGITS_TOL), \
+                f"niveau {previous['level']} -> {current['level']}"
 
 
 # =============================================================================
