@@ -35,6 +35,13 @@ installs them. CMake options:
 | `-DDL_SANITIZE=ON` | AddressSanitizer + UndefinedBehaviorSanitizer |
 
 `make` still works (it calls CMake and copies the programs to `bin/`) but is deprecated.
+
+### Python package
+
+    pip install .                       # from a clone (needs a C++ compiler and CMake)
+
+then `import directedlouvain as dl; dl.Community("graph.txt", seed=42).run()`.
+Pre-built wheels (`pip install directedlouvain`, no compiler needed) will be published on PyPI.
 The examples below use `./bin/community`; with CMake, use `./build/bin/community`.
 
 ---

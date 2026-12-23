@@ -1,0 +1,69 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "pybind11>=2.13", "setuptools-scm>=8"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "directedlouvain"
+dynamic = ["version"]
+description = "Directed Louvain: community detection maximising directed modularity (Dugué & Perez, Physica A 2022)"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Nicolas Dugué" },
+    { name = "Anthony Perez" },
+]
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["community detection", "directed graphs", "modularity", "louvain", "networks"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: GNU General Public License v2 (GPLv2)",
+    "Operating System :: OS Independent",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/nicolasdugue/DirectedLouvain"
+Issues = "https://github.com/nicolasdugue/DirectedLouvain/issues"
+Paper = "https://doi.org/10.1016/j.physa.2022.127798"
+
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+cmake.version = ">=3.18"   # FindPython3 Development.Module
+build.targets = ["_core"]
+install.components = ["python"]
+wheel.packages = ["python/directedlouvain"]
+metadata.version.provider = "scikit_build_core.metadata.setuptools_scm"
+sdist.include = ["python/directedlouvain/_version.py"]
+sdist.exclude = [
+    "docs/html", "python-binding/notebook", "python-binding/build", "roadmap",
+    "graph", ".github", "build*", "bin", "obj",
+]
+
+[tool.scikit-build.cmake.define]
+DL_BUILD_PYTHON = "ON"
+DL_BUILD_CLI = "OFF"
+
+[tool.setuptools_scm]
+write_to = "python/directedlouvain/_version.py"
+fallback_version = "0.9.0"
+
+[tool.cibuildwheel]
+build = "cp39-* cp310-* cp311-* cp312-* cp313-*"
+skip = "*-win32 *_i686 *-musllinux_*"
+test-requires = ["pytest"]
+# Wheel test: the module gives exactly the CLI goldens (the CLI is not in the wheel)
+test-command = "DL_PYTHON_ONLY=1 pytest {project}/tests/test_python_binding.py -p no:cacheprovider -c {project}/pytest.ini"
+
+[tool.cibuildwheel.windows]
+test-command = "set DL_PYTHON_ONLY=1&& pytest {project}/tests/test_python_binding.py -p no:cacheprovider -c {project}/pytest.ini"
+
+[tool.cibuildwheel.macos.environment]
+MACOSX_DEPLOYMENT_TARGET = "10.15"

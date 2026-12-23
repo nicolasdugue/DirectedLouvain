@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -13,10 +14,13 @@ CASES_BY_ID = {c["id"]: c for c in CASES}
 
 
 def pytest_sessionstart(session):
+    # DL_PYTHON_ONLY=1: testing an installed wheel (tests/test_python_binding.py), no CLI needed
+    if os.environ.get("DL_PYTHON_ONLY") == "1":
+        return
     if not community_binary().exists():
         raise pytest.UsageError(
             f"binary under test not found: {community_binary()}\n"
-            "Build it with `make` (repository root) or point DL_COMMUNITY_BIN to it."
+            "Build it with `cmake -B build && cmake --build build` (repository root) or point DL_COMMUNITY_BIN to it."
         )
 
 
