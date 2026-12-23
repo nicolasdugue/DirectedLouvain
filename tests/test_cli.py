@@ -63,14 +63,55 @@ def test_missing_input_file_is_a_clean_error(tmp_path):
     assert "does_not_exist.txt" in proc.stderr and "Sanitizer" not in proc.stderr
 
 
-@pytest.mark.xfail(reason="KNOWN BUG: '-f' without value aborts with std::out_of_range")
+# --------------------------------------------------------------------------- parser (roadmap issue 03)
+# getopt_long (absent with MSVC) was replaced by a portable parser with the same syntax.
+
 def test_missing_file_argument_is_a_clean_error(tmp_path):
+    """Was a known bug (abort with std::out_of_range), fixed by the new parser."""
     proc = run(["-f"], tmp_path)
     assert proc.returncode == 1
+    assert "-f|--file requires an argument" in proc.stderr
 
 
-@pytest.mark.xfail(reason="KNOWN BUG: '-g' without value is silently ignored")
 def test_missing_gamma_value_is_an_error(tmp_path):
+    """Was a known bug (silently ignored), fixed by the new parser."""
     (tmp_path / "g.txt").write_text((DATA_DIR / "sinks_sources.txt").read_text())
     proc = run(["-f", "g.txt", "-g"], tmp_path)
-    assert proc.returncode != 0
+    assert proc.returncode == 1
+    assert "-g|--gamma requires an argument" in proc.stderr
+
+
+@pytest.mark.parametrize("variant", [
+    ["-fkarate_weighted.txt", "-s", "-v", "-g0.5"],                    # value attached to a short option
+    ["--file=karate_weighted.txt", "--sorted", "--verbose", "--gamma=0.5"],
+    ["-f", "karate_weighted.txt", "-sv", "-g", "0.5"],                 # grouped flags
+    ["--fi", "karate_weighted.txt", "--sort", "--verb", "--gam", "0.5"],  # unique prefixes (as getopt_long)
+    ["-f", "karate_weighted.txt", "extra", "-s", "-v", "-g", "0.5"],   # non-option argument ignored
+])
+def test_option_syntaxes_are_equivalent(variant, tmp_path):
+    (tmp_path / "karate_weighted.txt").write_text((DATA_DIR / "karate_weighted.txt").read_text())
+    reference = run(["-f", "karate_weighted.txt", "-s", "-v", "-g", "0.5"], tmp_path)
+    proc = run(variant, tmp_path)
+    assert proc.returncode == 0, proc.stderr
+    assert proc.stdout == reference.stdout
+
+
+@pytest.mark.parametrize("args, message", [
+    (["--unknown"], "Unknown option '--unknown'"),
+    (["--re"], "Ambiguous option '--re'"),               # --renumbered / --reproducibility
+    (["--verbose=yes"], "does not take an argument"),
+    (["-q", "-v"], "-q|--precision requires an argument"),
+    (["-l"], "-l|--level requires an argument"),
+    (["-S"], "-S|--seed requires an argument"),
+])
+def test_parser_errors(args, message, tmp_path):
+    (tmp_path / "g.txt").write_text((DATA_DIR / "sinks_sources.txt").read_text())
+    proc = run(["-f", "g.txt"] + args, tmp_path)
+    assert proc.returncode == 1
+    assert message in proc.stderr
+
+
+def test_double_dash_ends_options(tmp_path):
+    (tmp_path / "g.txt").write_text((DATA_DIR / "sinks_sources.txt").read_text())
+    proc = run(["-f", "g.txt", "-s", "--", "-z"], tmp_path)
+    assert proc.returncode == 0, proc.stderr

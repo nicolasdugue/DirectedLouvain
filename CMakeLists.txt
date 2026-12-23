@@ -29,6 +29,15 @@ if(NOT CMAKE_RUNTIME_OUTPUT_DIRECTORY)
     set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 endif()
 
+# Same floating-point results on every platform (a given --seed must give the same partition):
+# no fused multiply-add contraction (Clang on arm64 contracts by default), strict IEEE semantics.
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    add_compile_options(-ffp-contract=off)
+elseif(MSVC)
+    add_compile_options(/fp:precise /utf-8)
+    add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
+endif()
+
 # ---------------------------------------------------------------- core library
 add_library(directedlouvain_core STATIC src/graph.cpp src/community.cpp)
 add_library(directedlouvain::core ALIAS directedlouvain_core)
@@ -37,7 +46,10 @@ target_include_directories(directedlouvain_core PUBLIC
 target_compile_features(directedlouvain_core PUBLIC cxx_std_11)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(directedlouvain_core PRIVATE -Wall -Wextra -Wno-unused-parameter)
+elseif(MSVC)
+    target_compile_options(directedlouvain_core PRIVATE /W3)
 endif()
+
 
 if(DL_SANITIZE)
     if(NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")

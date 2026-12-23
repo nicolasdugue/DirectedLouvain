@@ -1,8 +1,8 @@
 #ifndef UTILS_HPP
 #define UTILS_HPP
 
-#include <getopt.h>
 #include <cstdint>
+#include <cctype>
 #include <cerrno>
 #include <cstdlib>
 #include <iostream>
@@ -45,141 +45,178 @@ void usage(char * prog_name) {
     exit(0);
 }
 
+// ----------------------------------------------------------------------------
+// Portable command-line parsing (roadmap issue 03): getopt_long does not exist with MSVC.
+// Same syntax as before: -f file, -ffile, --file file, --file=file, grouped flags (-sv),
+// unique prefixes of long options (--verb), "--" ends the options, other arguments are ignored.
+// ----------------------------------------------------------------------------
+
+struct cli_option {
+    const char *long_name;
+    char short_name;
+    bool has_argument;
+    const char *argument_help;   // used in "requires an argument (...)" messages
+};
+
+static const cli_option cli_options[] = {
+    {"file",            'f', true,  "input graph"},
+    {"renumbered",      'n', false, ""},
+    {"reproducibility", 'r', false, ""},
+    {"sorted",          's', false, ""},
+    {"seed",            'S', true,  "unsigned integer"},
+    {"partition",       'p', true,  "partition file name"},
+    {"precision",       'q', true,  "modularity gain threshold"},
+    {"gamma",           'g', true,  "resolution parameter"},
+    {"level",           'l', true,  "level to display"},
+    {"verbose",         'v', false, ""},
+    {"help",            'h', false, ""},
+};
+static const size_t cli_options_count = sizeof(cli_options) / sizeof(cli_options[0]);
+
+static const cli_option *find_short_option(char c) {
+    for (size_t i = 0; i < cli_options_count; ++i)
+        if (cli_options[i].short_name == c)
+            return &cli_options[i];
+    return nullptr;
+}
+
+// Exact match, or unique prefix (as getopt_long). Sets ambiguous if several options match.
+static const cli_option *find_long_option(const string &name, bool &ambiguous) {
+    const cli_option *found = nullptr;
+    ambiguous = false;
+    for (size_t i = 0; i < cli_options_count; ++i) {
+        string candidate = cli_options[i].long_name;
+        if (candidate == name)
+            return &cli_options[i];
+        if (candidate.compare(0, name.size(), name) == 0) {
+            if (found) ambiguous = true;
+            found = &cli_options[i];
+        }
+    }
+    return ambiguous ? nullptr : found;
+}
+
+[[noreturn]] static void cli_error(const string &message) {
+    cerr << message << endl;
+    exit(1);
+}
+
+static string option_label(const cli_option &o) {
+    return string("-") + o.short_name + "|--" + o.long_name;
+}
+
+static void apply_option(char *prog_name, const cli_option &o, const string &value) {
+    // Options taking a value: a value starting with '-' is most probably a forgotten value
+    // followed by another option (-l accepts -1 and -2)
+    if (o.has_argument && o.short_name != 'l' && !value.empty() && value[0] == '-')
+        cli_error("Option " + option_label(o) + " requires an argument (" + o.argument_help + ")");
+
+    switch (o.short_name) {
+        case 'f':
+            filename = value;
+            break;
+        case 'r':
+            reproducibility = true;
+            break;
+        case 's':
+            randomized = false;
+            break;
+        case 'S':
+            if (value.empty() || value.find_first_not_of("0123456789") != string::npos || value.size() > 20)
+                cli_error("Option -S|--seed expects an unsigned integer");
+            else {
+                errno = 0;
+                unsigned long long parsed = strtoull(value.c_str(), nullptr, 10);
+                if (errno == ERANGE || parsed > UINT64_MAX)
+                    cli_error("Option -S|--seed: value out of range (unsigned 64-bit integer)");
+                seed = static_cast<uint64_t>(parsed);
+                seed_given = true;
+            }
+            break;
+        case 'n':
+            renumbering = false;
+            break;
+        case 'p':
+            filename_part = value;
+            break;
+        case 'q':
+            precision = atof(value.c_str());
+            break;
+        case 'g':
+            resolution = atof(value.c_str());
+            break;
+        case 'l':
+            if (value.find_first_not_of("0123456789") != string::npos && value != "-1" && value != "-2")
+                cli_error("Option -l|--level expects a number as argument");
+            display_level = atoi(value.c_str());
+            break;
+        case 'v':
+            verbose = true;
+            break;
+        case 'h':
+            usage(prog_name);
+            break;
+    }
+}
+
 void parse_args(int argc, char **argv) {
     if(argc == 1) {
         usage(argv[0]);
         exit(1);
     }
 
-    static struct option long_options[] =
-    {
-        /* These options don’t set a flag.
-           We distinguish them by their indices. */
-        {"file",                required_argument, 0, 'f'},
-        {"renumbered",          no_argument,       0, 'n'},
-        {"reproducibility",     no_argument,       0, 'r'},
-        {"sorted",              no_argument,       0, 's'},
-        {"seed",                required_argument, 0, 'S'},
-        {"partition",           required_argument, 0, 'p'},
-        {"precision",           required_argument, 0, 'q'},
-        {"gamma",               required_argument, 0, 'g'},
-        {"level",               required_argument, 0, 'l'},
-        {"verbose",             no_argument,       0, 'v'},
-        {"help",                no_argument,       0, 'h'},
-        {0, 0, 0, 0}
-    }; 
+    for (int i = 1; i < argc; ++i) {
+        string arg = argv[i];
+        if (arg == "--")
+            break;                                   // end of options
+        if (arg.size() < 2 || arg[0] != '-')
+            continue;                                // non-option argument: ignored, as with getopt
 
-    opterr = 0;
-    // Parsing arguments using getopt 
-    int arg;
-    int option_index = 0;
-    bool isnumber=true;
-    // The first colon allows to separate error messages for missing argument and unknown options 
-    while ((arg = getopt_long(argc, argv, ":f:rsS:np:q:g:l:vh", long_options, &option_index)) != -1) {
-        switch (arg) {
-            case 0:
-                break;
-            case 'f':
-                /* TODO: hack to handle flag recognized as argument, needs a better solution 
-                 * for instance ./bin/community -f -a will assume that filename is "-a"
-                 */
-                if(optarg[0]=='-') {
-                    cerr << "Option -f|--file requires an argument (input graph)" << endl;
-                    exit(1);
-                }
-                else {
-                    filename = optarg;
-                    break;
-                }
-            case 'r':
-                reproducibility = true;
-                break;
-            case 's':
-                randomized = false;
-                break;
-            case 'S':
-                if(string(optarg).empty() || string(optarg).find_first_not_of("0123456789") != string::npos
-                   || string(optarg).size() > 20) {
-                    cerr << "Option -S|--seed expects an unsigned integer" << endl;
-                    exit(1);
-                }
-                else {
-                    errno = 0;
-                    unsigned long long value = strtoull(optarg, nullptr, 10);
-                    if(errno == ERANGE || value > UINT64_MAX) {
-                        cerr << "Option -S|--seed: value out of range (unsigned 64-bit integer)" << endl;
-                        exit(1);
-                    }
-                    seed = static_cast<uint64_t>(value);
-                    seed_given = true;
-                    break;
-                }
-            case 'n':
-                renumbering = false;
-                break;
-            case 'p':
-                if(optarg[0]=='-') {
-                    cerr << "Option -p|--partition requires an argument (partition file name)" << endl;
-                    exit(1);
-                }
-                else {
-                    filename_part = optarg;
-                    break;
-                }
-            case 'q':
-                if(optarg[0]=='-') {
-                    cerr << "Option -q|--precision requires an argument (modularity gain threshold)" << endl;
-                    exit(1);
-                }
-                else {
-                    precision = atof(optarg);
-                    break;
-                }
-            case 'g':
-                if(optarg[0]=='-') {
-                    cerr << "Option -g|--gamma requires an argument (resolution parameter)" << endl;
-                    exit(1);
-                }
-                else {
-                    resolution = atof(optarg);
-                    break;
-                }
-            case 'l':
-                isnumber = (string(optarg).find_first_not_of("0123456789") == string::npos);
-                if(!isnumber && string(optarg)!="-1" && string(optarg)!="-2") {
-                    cerr << "Option -l|--level expects a number as argument" << endl; 
-                    exit(1);
-                }
-                else {
-                    display_level = atoi(optarg);
-                    break;
-                }
-            case 'v':
-                verbose = true;
-                break;
-            case 'h':
-                usage(argv[0]);
-                break;
-            case ':':
-                if (optopt == 'f')
-                    cerr << "Option -f|--file requires an argument (input graph)" << endl;
-                else if (optopt == 'p')
-                    cerr << "Option -p|--partition requires an argument (partition file name)" << endl;
-                else if (optopt == 'q')
-                    cerr << "Option -q|--precision requires an argument (modularity gain threshold)" << endl;
-                else if (optopt == 'l')
-                    cerr << "Option -l|--level requires an argument (level to display)" << endl;
-                else if (optopt == 'S')
-                    cerr << "Option -S|--seed requires an argument (unsigned integer)" << endl;
-                break;
-            case '?':
-                if (isprint (optopt))
-                    cerr << "Unknown option '-" << (char)optopt << "'." << endl;
+        if (arg[1] == '-') {                         // --name or --name=value
+            size_t eq = arg.find('=');
+            string name = arg.substr(2, eq == string::npos ? string::npos : eq - 2);
+            bool ambiguous;
+            const cli_option *o = find_long_option(name, ambiguous);
+            if (ambiguous)
+                cli_error("Ambiguous option '--" + name + "'.");
+            if (!o)
+                cli_error("Unknown option '--" + name + "'.");
+            string value;
+            if (o->has_argument) {
+                if (eq != string::npos)
+                    value = arg.substr(eq + 1);
+                else if (i + 1 < argc)
+                    value = argv[++i];
                 else
-                    cerr << "Unknown option character '\\x " << (char)optopt << "'." << endl;
-                exit(1);
-            default:
-                abort();
+                    cli_error("Option " + option_label(*o) + " requires an argument (" + o->argument_help + ")");
+            } else if (eq != string::npos) {
+                cli_error("Option " + option_label(*o) + " does not take an argument");
+            }
+            apply_option(argv[0], *o, value);
+            continue;
+        }
+
+        // -x, -xvalue, -x value, or grouped flags -sv
+        for (size_t j = 1; j < arg.size(); ++j) {
+            const cli_option *o = find_short_option(arg[j]);
+            if (!o) {
+                if (isprint(static_cast<unsigned char>(arg[j])))
+                    cli_error(string("Unknown option '-") + arg[j] + "'.");
+                cli_error("Unknown option character.");
+            }
+            if (!o->has_argument) {
+                apply_option(argv[0], *o, "");
+                continue;
+            }
+            string value;
+            if (j + 1 < arg.size())
+                value = arg.substr(j + 1);
+            else if (i + 1 < argc)
+                value = argv[++i];
+            else
+                cli_error("Option " + option_label(*o) + " requires an argument (" + o->argument_help + ")");
+            apply_option(argv[0], *o, value);
+            break;                                   // the rest of arg was the value
         }
     }
 }

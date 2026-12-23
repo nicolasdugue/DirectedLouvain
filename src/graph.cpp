@@ -1,10 +1,7 @@
 #include <string>
 #include <cstring>
 
-#include <fcntl.h>
-#include <unistd.h>
 
-#include <sys/mman.h>
 #include "../include/graph.hpp"
 
 const unsigned int MAP_LIMIT = 5000000;
