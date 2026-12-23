@@ -41,17 +41,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Linux x86_64",   os: ubuntu-latest }
-          - { name: "Linux aarch64",  os: ubuntu-24.04-arm }
-          - { name: "macOS x86_64",   os: macos-13 }
-          - { name: "macOS arm64",    os: macos-14 }
-          - { name: "Windows x86_64", os: windows-latest }
+          - { name: "Linux x86_64",   id: linux-x86_64,   os: ubuntu-latest }
+          - { name: "Linux aarch64",  id: linux-aarch64,  os: ubuntu-24.04-arm }
+          # The Intel macOS runner images (macos-13) are retired: x86_64 wheels are
+          # cross-compiled on Apple Silicon and tested under Rosetta 2.
+          - { name: "macOS x86_64",   id: macos-x86_64,   os: macos-14, archs: x86_64 }
+          - { name: "macOS arm64",    id: macos-arm64,    os: macos-14, archs: arm64 }
+          - { name: "Windows x86_64", id: windows-amd64,  os: windows-latest }
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0            # setuptools-scm needs the tags to compute the version
       - name: Build and test wheels (tests/test_python_binding.py on each wheel)
         uses: pypa/cibuildwheel@v2.22.0
+        env:
+          CIBW_ARCHS_MACOS: ${{ matrix.archs || 'auto' }}
         with:
           output-dir: wheelhouse
       - name: Wheel size stays small (< 2 MB)
@@ -64,7 +68,7 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: wheels-${{ matrix.os }}
+          name: wheels-${{ matrix.id }}
           path: wheelhouse/*.whl
 
   sdist:
