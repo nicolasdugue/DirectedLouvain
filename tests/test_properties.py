@@ -211,7 +211,7 @@ def test_renumbered_option_gives_same_grouping(golden_runs):
     d'où la comparaison avec as_groups.
     """
     _, _, without_n = golden_runs["karate_weighted"]
-    _, _, with_n = golden_runs["karate_weighted_renumbered"]
+    _, _, with_n = golden_runs["karate_weighted_option_n"]
     assert [as_groups(p) for p in compose_levels(without_n)] == [as_groups(p) for p in compose_levels(with_n)]
 
 
