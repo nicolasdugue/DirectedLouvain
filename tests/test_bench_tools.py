@@ -48,11 +48,16 @@ def test_vectorised_modularity_matches_oracle(graph):
 
 
 def test_compare_speed_smoke(tmp_path):
-    """Every installed method runs, and reports a partition whose Q_d is the oracle's."""
+    """Every installed method runs, and reports a partition whose Q_d is the oracle's.
+
+    No address-space cap: the CI also runs this test against an ASan build of the CLI,
+    which reserves terabytes of shadow memory and cannot start under RLIMIT_AS.
+    """
     out = tmp_path / "bench.json"
     proc = subprocess.run([sys.executable, str(BENCH_DIR / "compare_speed.py"), "--graphs", "karate_weighted.txt",
-                           "sbm:400", "--repeat", "2", "--timeout", "120", "--cache-dir", str(tmp_path),
-                           "--json", str(out)], capture_output=True, text=True, timeout=600)
+                           "sbm:400", "--repeat", "2", "--timeout", "120", "--memory-limit", "0",
+                           "--cache-dir", str(tmp_path), "--json", str(out)],
+                          capture_output=True, text=True, timeout=600)
     assert proc.returncode == 0, proc.stderr
     report = json.loads(out.read_text())
     assert "directedlouvain-cli" in report["environment"]["versions"]

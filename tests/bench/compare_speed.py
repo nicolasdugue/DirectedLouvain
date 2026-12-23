@@ -142,8 +142,12 @@ def library_version(method):
         if method == "directedlouvain":
             return import_directedlouvain().__version__
         if method == "directedlouvain-cli":
-            binary = community_binary()
-            return str(binary.relative_to(REPO_ROOT)) if binary.is_file() else None
+            binary = community_binary()  # $DL_COMMUNITY_BIN may lie outside the repository
+            if not binary.is_file():
+                return None
+            resolved = binary.resolve()
+            root = REPO_ROOT.resolve()
+            return str(resolved.relative_to(root)) if resolved.is_relative_to(root) else str(resolved)
         if method == "scikit-network":
             import scipy  # noqa: F401
             import sknetwork
@@ -338,6 +342,9 @@ def run_isolated(method, path, seed, args):
     lines = [line for line in proc.stdout.splitlines() if line.startswith(RESULT_TAG)]
     if proc.returncode != 0 or not lines:
         last = (proc.stderr.strip().splitlines() or ["?"])[-1]
+        if "ReserveShadowMemoryRange" in proc.stderr:  # ASan maps terabytes of shadow memory
+            return {"status": "error", "error": "sanitizer build cannot start under the address-space cap: "
+                                                "rerun with --memory-limit 0"}
         if re.search(r"MemoryError|bad_alloc|Cannot allocate|out of memory", proc.stderr, re.I):
             return {"status": "out of memory", "error": last}
         return {"status": "error", "error": last}
