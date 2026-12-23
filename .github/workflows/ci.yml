@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    - cron: "0 3 * * *"   # nightly: slow statistical tests
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    name: Non-regression (golden + properties)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
+      - name: Build CLI
+        run: make
+      - name: Install test dependencies
+        run: pip install -r tests/requirements.txt
+      - name: Golden, property, CLI and oracle tests
+        run: pytest
+      - name: Golden files are reproducible
+        run: |
+          python tests/tools/regen_golden.py
+          git diff --exit-code -- tests/golden ':!tests/golden/_meta.json'
+
+  unit-cpp:
+    name: C++ unit tests (Catch2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S tests/cpp -B build-tests -DCMAKE_BUILD_TYPE=Debug
+      - name: Build
+        run: cmake --build build-tests -j
+      - name: Test
+        run: ctest --test-dir build-tests --output-on-failure
+
+  sanitizers:
+    name: ASan + UBSan
+    runs-on: ubuntu-latest
+    env:
+      SAN_FLAGS: -fsanitize=address,undefined -fno-omit-frame-pointer
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
+      - name: Build sanitized CLI
+        run: make CFLAGS="--std=c++11 -g -O1 $SAN_FLAGS" LDFLAGS="-lm $SAN_FLAGS"
+      - name: Install test dependencies
+        run: pip install -r tests/requirements.txt
+      - name: Golden and property tests on the sanitized binary
+        run: pytest
+      - name: Sanitized C++ unit tests
+        run: |
+          cmake -S tests/cpp -B build-asan -DCMAKE_BUILD_TYPE=Debug -DDL_SANITIZE=ON
+          cmake --build build-asan -j
+          ctest --test-dir build-asan --output-on-failure
+
+  slow:
+    name: Statistical tests (nightly)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: make
+      - run: pip install -r tests/requirements.txt
+      - run: pytest -m slow

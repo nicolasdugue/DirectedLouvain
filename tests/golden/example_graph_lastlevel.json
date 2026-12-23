@@ -1,0 +1,24 @@
+{
+  "expect": "ok",
+  "graph": "example_graph.txt",
+  "graph_sha256": "cce73c32e4980c27c485576f57478c816d88063896fd90829fc8547dc4fbd6f3",
+  "id": "example_graph_lastlevel",
+  "options": [
+    "-s",
+    "-l",
+    "-2"
+  ],
+  "partition": {
+    "communities": 77,
+    "nodes": 18291,
+    "oracle_modularity": 0.829873888695831,
+    "oracle_quality": 0.829873888695831
+  },
+  "returncode": 0,
+  "stderr": {
+    "levels_computed": 4,
+    "modularity": 0.829874,
+    "verbose_levels": []
+  },
+  "stdout_sha256": "3f530115ea1a808657e5f3476b988a41630c4aa8dbeaa421505092520cea0f15"
+}

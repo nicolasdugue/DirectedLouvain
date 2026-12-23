@@ -1,0 +1,47 @@
+{
+  "expect": "ok",
+  "graph": "example_graph.txt",
+  "graph_sha256": "cce73c32e4980c27c485576f57478c816d88063896fd90829fc8547dc4fbd6f3",
+  "id": "example_graph_gamma2",
+  "options": [
+    "-s",
+    "-l",
+    "-1",
+    "-g",
+    "2"
+  ],
+  "returncode": 0,
+  "stderr": {
+    "levels_computed": 4,
+    "modularity": 0.826134,
+    "verbose_levels": []
+  },
+  "stdout_sha256": "7fdfb5c57469f6cb92536b5f96be458e3cd9b0ceba90f91c45892e68521648fa",
+  "tree": {
+    "block_sizes": [
+      18291,
+      497,
+      134,
+      115
+    ],
+    "blocks": 4,
+    "communities_per_level": [
+      497,
+      134,
+      115,
+      115
+    ],
+    "oracle_modularity_per_level": [
+      0.7728968973056636,
+      0.8251953687642501,
+      0.8261341351742026,
+      0.8261341351742026
+    ],
+    "oracle_quality_per_level": [
+      0.7605591206034009,
+      0.8019384445049318,
+      0.8023723460886857,
+      0.8023723460886857
+    ]
+  }
+}

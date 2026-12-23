@@ -1,0 +1,24 @@
+{
+  "_comment": "Golden cases. Every case runs in deterministic mode (-s). 'output' tells how stdout is parsed: 'tree' (-l -1 or -l k, blocks separated by '-1 -1') or 'partition' (-l -2). 'expect' is 'ok' or 'crash' (known bug, frozen as such until fixed). Regenerate goldens with tests/tools/regen_golden.py only.",
+  "cases": [
+    {"id": "example_graph",            "graph": "example_graph.txt",              "options": ["-s", "-l", "-1", "-v"],          "output": "tree",      "description": "examples/graph.txt, weighted, 18k nodes, full hierarchy"},
+    {"id": "example_graph_gamma0.5",   "graph": "example_graph.txt",              "options": ["-s", "-l", "-1", "-g", "0.5"],   "output": "tree",      "description": "resolution 0.5 (larger communities)"},
+    {"id": "example_graph_gamma2",     "graph": "example_graph.txt",              "options": ["-s", "-l", "-1", "-g", "2"],     "output": "tree",      "description": "resolution 2 (smaller communities)"},
+    {"id": "example_graph_precision",  "graph": "example_graph.txt",              "options": ["-s", "-l", "-1", "-q", "0.01"],  "output": "tree",      "description": "coarse stopping threshold -q"},
+    {"id": "example_graph_level1",     "graph": "example_graph.txt",              "options": ["-s", "-l", "1"],                 "output": "tree",      "description": "display a single level (-l 1)"},
+    {"id": "example_graph_lastlevel",  "graph": "example_graph.txt",              "options": ["-s", "-l", "-2"],                "output": "partition", "description": "last level only (-l -2); frozen as is (see GitHub PR #10 / issue #13 about level offsets)"},
+    {"id": "karate_weighted",          "graph": "karate_weighted.txt",            "options": ["-s", "-l", "-1", "-v"],          "output": "tree",      "description": "weighted Zachary karate club (examples/)"},
+    {"id": "karate_weighted_option_n","graph": "karate_weighted.txt",           "options": ["-s", "-l", "-1", "-n"],          "output": "tree",      "description": "same graph with -n (already numbered 0..n-1)"},
+    {"id": "karate_weighted_partition","graph": "karate_weighted.txt",            "options": ["-s", "-l", "-1", "-p", "karate_halves.part"], "extra_files": ["karate_halves.part"], "output": "tree", "expect": "crash", "description": "initial partition given with -p. KNOWN BUG: segfault on master@90edb0f (init_partition uses community_graph before it is allocated)"},
+    {"id": "issue11_selfloops",        "graph": "issue11_selfloops_weighted.txt", "options": ["-s", "-l", "-1", "-v"],          "output": "tree",      "description": "graph of GitHub issue #11: weighted, with self-loops"},
+    {"id": "fractional_weights",       "graph": "fractional_weights.txt",         "options": ["-s", "-l", "-1", "-v"],          "output": "tree",      "description": "weights in (0,1): exposes truncation of weights to unsigned int in Graph::get_weighted_*_neighbor"},
+    {"id": "big_ids",                  "graph": "big_ids.txt",                    "options": ["-s", "-l", "-1"],                "output": "tree",      "description": "8-digit non-contiguous labels (GitHub issue #7)"},
+    {"id": "sinks_sources",            "graph": "sinks_sources.txt",              "options": ["-s", "-l", "-1"],                "output": "tree",      "description": "pure source (6) and nodes without out-arcs between groups"},
+    {"id": "two_triangles_one_way",    "graph": "two_triangles_one_way.txt",      "options": ["-s", "-l", "-1"],                "output": "tree",      "description": "two reciprocal triangles linked by one arc; Q computable by hand"},
+    {"id": "single_node_selfloop",     "graph": "single_node_selfloop.txt",       "options": ["-s", "-l", "-1"],                "output": "tree",      "description": "degenerate: one node with a self-loop"},
+    {"id": "empty_graph",              "graph": "empty.txt",                      "options": ["-s", "-l", "-1"],                "output": "tree",      "expect": "crash", "description": "degenerate: no arc. KNOWN BUG: segfault on master@90edb0f"},
+    {"id": "eu_core",                  "graph": "eu_core.txt",                    "options": ["-s", "-l", "-1", "-v"],          "output": "tree",      "description": "email-Eu-core (SNAP), unweighted, ~1k nodes"},
+    {"id": "polblogs",                 "graph": "polblogs.txt",                   "options": ["-s", "-l", "-1", "-v"],          "output": "tree",      "description": "political blogs (Adamic & Glance 2005), unweighted"},
+    {"id": "sbm_planted_300",          "graph": "sbm_planted_300.txt",            "options": ["-s", "-l", "-1"],                "output": "tree",      "description": "directed planted partition, 5 blocks (gen_sbm.py, seed 42)"}
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "expect": "ok",
+  "graph": "polblogs.txt",
+  "graph_sha256": "654039011b395fe2e8a6dba59f09150135100e4aaf1d04ffe9e6f16b6a95cbb0",
+  "id": "polblogs",
+  "options": [
+    "-s",
+    "-l",
+    "-1",
+    "-v"
+  ],
+  "returncode": 0,
+  "stderr": {
+    "levels_computed": 4,
+    "modularity": 0.428933,
+    "verbose_levels": [
+      {
+        "arcs": 16714,
+        "level": 0,
+        "modularity_after": 0.427072,
+        "modularity_before": -0.001706,
+        "nodes": 1222,
+        "weight": 16714.0
+      },
+      {
+        "arcs": 99,
+        "level": 1,
+        "modularity_after": 0.428894,
+        "modularity_before": 0.427072,
+        "nodes": 28,
+        "weight": 16714.0
+      },
+      {
+        "arcs": 34,
+        "level": 2,
+        "modularity_after": 0.428933,
+        "modularity_before": 0.428894,
+        "nodes": 11,
+        "weight": 16714.0
+      },
+      {
+        "arcs": 28,
+        "level": 3,
+        "modularity_after": 0.428933,
+        "modularity_before": 0.428933,
+        "nodes": 10,
+        "weight": 16714.0
+      }
+    ]
+  },
+  "stdout_sha256": "f0658844dd9d90a0597e355613697de4545d123570d43b9a3b89428646a557aa",
+  "tree": {
+    "block_sizes": [
+      1222,
+      28,
+      11,
+      10
+    ],
+    "blocks": 4,
+    "communities_per_level": [
+      28,
+      11,
+      10,
+      10
+    ],
+    "oracle_modularity_per_level": [
+      0.4270724522755039,
+      0.4288939049332992,
+      0.42893288719961126,
+      0.42893288719961126
+    ],
+    "oracle_quality_per_level": [
+      0.4270724522755039,
+      0.4288939049332992,
+      0.42893288719961126,
+      0.42893288719961126
+    ]
+  }
+}
