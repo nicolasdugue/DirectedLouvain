@@ -1,0 +1,89 @@
+# Draft conda-forge recipe (roadmap issue 05, GitHub #20).
+#
+# NOT used by this repository's build: it is meant to be submitted to
+# https://github.com/conda-forge/staged-recipes (recipes/directedlouvain/meta.yaml) once the
+# sdist is on PyPI. See packaging/conda-forge/README.md for the procedure.
+{% set name = "directedlouvain" %}
+{% set version = "1.0.0" %}  # must equal the version of the sdist published on PyPI (git tag v<version>)
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  # Fill in after publication: curl -sL <url> | sha256sum
+  sha256: 0000000000000000000000000000000000000000000000000000000000000000
+
+build:
+  number: 0
+  skip: true  # [py<39]
+  script:
+    # 1. Python package (directedlouvain, extension directedlouvain._core)
+    - {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+    # 2. Command-line tools (community, hierarchy), same sources
+    - cmake -S . -B build-cli -G Ninja -DCMAKE_BUILD_TYPE=Release -DDL_BUILD_PYTHON=OFF $CMAKE_ARGS  # [unix]
+    - cmake -S . -B build-cli -G Ninja -DCMAKE_BUILD_TYPE=Release -DDL_BUILD_PYTHON=OFF %CMAKE_ARGS%  # [win]
+    - cmake --build build-cli
+    - cmake --install build-cli --prefix "{{ PREFIX }}"  # [unix]
+    - cmake --install build-cli --prefix "%LIBRARY_PREFIX%"  # [win]
+
+requirements:
+  build:
+    # cross-compilation (osx-arm64 is built on osx-64 by conda-forge): the extension needs
+    # the target's Python and pybind11 at build time
+    - python                                 # [build_platform != target_platform]
+    - cross-python_{{ target_platform }}     # [build_platform != target_platform]
+    - pybind11 >=2.13                        # [build_platform != target_platform]
+    - {{ compiler('cxx') }}
+    - {{ stdlib('c') }}
+    - cmake >=3.18
+    - ninja
+  host:
+    - python
+    - pip
+    - scikit-build-core >=0.10
+    - pybind11 >=2.13
+    - setuptools-scm >=8
+  run:
+    - python
+
+test:
+  imports:
+    - directedlouvain
+  source_files:
+    - tests
+    - pytest.ini
+  requires:
+    - pip
+    - pytest
+    - numpy
+    - networkx
+    - scikit-learn
+    - scipy
+  commands:
+    - pip check
+    - community -h
+    # Python package = CLI goldens (-s, --seed 42, gamma)
+    - DL_PYTHON_ONLY=1 pytest tests/test_python_binding.py -p no:cacheprovider  # [unix]
+    - set DL_PYTHON_ONLY=1&& pytest tests/test_python_binding.py -p no:cacheprovider  # [win]
+    # Installed CLI = golden files (same goldens on every platform)
+    - DL_COMMUNITY_BIN="$PREFIX/bin/community" pytest tests/test_golden.py tests/test_seed.py -p no:cacheprovider  # [unix]
+
+about:
+  home: https://github.com/nicolasdugue/DirectedLouvain
+  summary: Directed Louvain, community detection maximising directed modularity
+  description: |
+    Greedy optimisation of the directed modularity (Louvain algorithm adapted to directed
+    graphs), with a command-line tool and a Python package. Reference: N. Dugué and
+    A. Perez, "Direction matters in complex networks: A theoretical and applied study for
+    greedy modularity optimization", Physica A 603 (2022) 127798.
+  license: GPL-2.0-only
+  license_file: LICENSE
+  doc_url: https://github.com/nicolasdugue/DirectedLouvain#readme
+  dev_url: https://github.com/nicolasdugue/DirectedLouvain
+
+extra:
+  recipe-maintainers:
+    - nicolasdugue
+    # - <GitHub login of Anthony Perez>
