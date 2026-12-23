@@ -17,6 +17,27 @@ The directed modularity is proved to be more efficient in the case of directed g
         doi     = {https://doi.org/10.1016/j.physa.2022.127798},
     }
 ---
+## Installation
+
+Requirements: a C++11 compiler and [CMake](https://cmake.org/) ≥ 3.15. No submodule, no SSH key:
+
+    git clone https://github.com/nicolasdugue/DirectedLouvain.git
+    cd DirectedLouvain
+    cmake -B build && cmake --build build -j
+
+The programs are in `build/bin/` (`community`, `hierarchy`); `cmake --install build --prefix ~/.local`
+installs them. CMake options:
+
+| Option | Effect |
+|---|---|
+| `-DDL_BUILD_PYTHON=ON` | Python module in `build/python/` (pybind11 is found on the system or downloaded over HTTPS) |
+| `-DDL_BUILD_TESTS=ON` | C++ unit tests, run with `ctest --test-dir build` |
+| `-DDL_SANITIZE=ON` | AddressSanitizer + UndefinedBehaviorSanitizer |
+
+`make` still works (it calls CMake and copies the programs to `bin/`) but is deprecated.
+The examples below use `./bin/community`; with CMake, use `./build/bin/community`.
+
+---
 ## How to use
 
 The algorithm works in two steps, namely computing communities and then displaying hierarchical tree. Note that the algorithme computes a hierarchical community structure, with several levels. More information are given below regarding the meaning and use of such levels. 
@@ -160,4 +181,5 @@ Using `-l -2` displays the last level of the hierarchy.
 
 Non-regression, property and unit tests are described in [tests/README.md](tests/README.md):
 
-    make && pip install -r tests/requirements.txt && pytest
+    cmake -B build -DDL_BUILD_TESTS=ON -DDL_BUILD_PYTHON=ON && cmake --build build -j
+    pip install -r tests/requirements.txt && pytest && ctest --test-dir build

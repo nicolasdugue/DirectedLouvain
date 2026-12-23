@@ -1,45 +1,27 @@
-#!/bin/bash
+# DEPRECATED: thin wrapper around CMake, kept for one release (roadmap issue 03).
+# Prefer:
+#     cmake -B build && cmake --build build -j
+#
+# `make` still produces bin/community and bin/hierarchy, as before.
+# Extra CMake options can be passed with CMAKE_ARGS, e.g.
+#     make CMAKE_ARGS="-DDL_SANITIZE=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo"
 
-CC=g++
+BUILD_DIR ?= build
+CMAKE_ARGS ?=
 
-SRCDIR=src
-HEADDIR=include
-LIBDIR=obj
-BINDIR=bin
+.PHONY: all community hierarchy clean Debug
 
-CFLAGS := --std=c++11 -Wall -Wextra -pedantic -ggdb -Wno-unused-parameter -Wno-return-type -Wno-variadic-macros -Wno-unknown-pragmas 
-LDFLAGS= -lm 
-EXEC=community hierarchy
+all:
+	@echo "note: the Makefile is deprecated, use: cmake -B $(BUILD_DIR) && cmake --build $(BUILD_DIR)" >&2
+	cmake -S . -B $(BUILD_DIR) $(CMAKE_ARGS)
+	cmake --build $(BUILD_DIR) -j
+	mkdir -p bin
+	cp $(BUILD_DIR)/bin/community $(BUILD_DIR)/bin/hierarchy bin/
 
-SRC= $(wildcard $(SRCDIR)/*.cpp)
-OBJ1= $(SRC:$(SRCDIR)/%.cpp=$(LIBDIR)/graph.o) $(SRC:$(SRCDIR)/%.cpp=$(LIBDIR)/community.o)
+community hierarchy: all
 
-all: directories $(EXEC)
-Debug: CFLAGS += -DDEBUG -g
-Debug: LDFLAGS += -DDEBUG -g
-Debug: $(EXEC)
-
-directories: 
-	[ -d $(BINDIR) ] || mkdir -p $(BINDIR)
-	[ -d $(LIBDIR) ] || mkdir -p $(LIBDIR)
-
-community : $(OBJ1) $(SRC:$(SRCDIR)/%.cpp=$(LIBDIR)/main.o)
-	$(CC)  -o $(BINDIR)/$@ $^ $(LDFLAGS)
-
-hierarchy : $(SRC:$(SRCDIR)/%.cpp=$(LIBDIR)/hierarchy.o)
-	$(CC)  -o $(BINDIR)/$@ $^ $(LDFLAGS)
-
-##########################################
-# Generic rules
-##########################################
-
-$(LIBDIR)/%.o: $(SRCDIR)/%%.cpp $(HEADDIR)/%.hpp
-	$(CC)  -o $@ -c $< $(CFLAGS)
-
-$(LIBDIR)/%.o: $(SRCDIR)/%.cpp
-	$(CC)  -o $@ -c $< $(CFLAGS)
-
-$(LIBDIR)/%.o: $(HEADDIR)/%.hcpp
+Debug:
+	$(MAKE) all CMAKE_ARGS="-DCMAKE_BUILD_TYPE=Debug $(CMAKE_ARGS)"
 
 clean:
-	rm -f $(BINDIR)/* $(LIBDIR)/*.o $(LIBDIR)/*~ $(SRCDIR)/*~
+	rm -rf $(BUILD_DIR) bin obj

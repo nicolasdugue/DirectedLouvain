@@ -108,9 +108,9 @@ def regenerate(case, workroot):
 def git_head():
     try:
         # Last commit that touched the program itself (not the tests): stable when only tests change.
-        rev = subprocess.run(["git", "log", "-1", "--format=%H", "--", "src", "include", "Makefile"], cwd=REPO_ROOT,
+        rev = subprocess.run(["git", "log", "-1", "--format=%H", "--", "src", "include", "Makefile", "CMakeLists.txt"], cwd=REPO_ROOT,
                              capture_output=True, text=True, check=True)
-        dirty = subprocess.run(["git", "status", "--porcelain", "--", "src", "include", "Makefile"], cwd=REPO_ROOT,
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", "src", "include", "Makefile", "CMakeLists.txt"], cwd=REPO_ROOT,
                                capture_output=True, text=True, check=True)
         return rev.stdout.strip() + ("-dirty" if dirty.stdout.strip() else "")
     except (OSError, subprocess.CalledProcessError):
