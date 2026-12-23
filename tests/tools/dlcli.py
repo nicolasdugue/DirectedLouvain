@@ -106,6 +106,7 @@ class StderrInfo:
     modularity: Optional[float] = None
     quality: Optional[float] = None
     quality_gamma: Optional[float] = None
+    seed: Optional[int] = None
     verbose_levels: List[dict] = field(default_factory=list)
 
 
@@ -121,6 +122,8 @@ def parse_stderr(stderr: str) -> StderrInfo:
     for line in stderr.splitlines():
         if line.endswith("computed") and line[: -len("computed")].isdigit():
             info.levels_computed = int(line[: -len("computed")])
+        elif line.startswith("seed: "):
+            info.seed = int(line.split(": ", 1)[1])
         elif line.startswith("modularity: "):
             info.modularity = float(line.split(": ", 1)[1])
         elif _QUALITY_RE.match(line):
