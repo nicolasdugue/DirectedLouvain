@@ -28,7 +28,7 @@ Un `CMakeLists.txt` racine unique qui construit :
 - les tests (`-DDL_BUILD_TESTS=ON`).
 
 ## Mise en œuvre prévue
-1. `CMakeLists.txt` racine (CMake ≥ 3.15) : `CMAKE_BUILD_TYPE=Release` par défaut, `-O3` via les flags CMake, `target_compile_features(cxx_std_17)` (C++17 : `optional`, `string_view`, filesystem ; à valider avec A. Perez).
+1. `CMakeLists.txt` racine (CMake ≥ 3.18, pour `FindPython3` `Development.Module`) : `CMAKE_BUILD_TYPE=Release` par défaut, `-O3` via les flags CMake, `target_compile_features(cxx_std_17)` (C++17 : `optional`, `string_view`, filesystem ; à valider avec A. Perez).
 2. Supprimer `#pragma GCC optimize`.
 3. Remplacer `getopt_long` par un petit parseur maison ou par **CLI11** (header-only, licence BSD), avec les mêmes options et les mêmes noms longs. Les tests CLI de l'issue 00 garantissent la compatibilité.
 4. Supprimer le submodule `extern/pybind11` et `.gitmodules`.

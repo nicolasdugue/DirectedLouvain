@@ -7,13 +7,17 @@
 #     make CMAKE_ARGS="-DDL_SANITIZE=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo"
 
 BUILD_DIR ?= build
+BUILD_TYPE ?= Release
 CMAKE_ARGS ?=
 
 .PHONY: all community hierarchy clean Debug
 
+# Build type and sanitizers are always passed: CMake caches them, so a plain `make` after
+# `make Debug` or `make CMAKE_ARGS=-DDL_SANITIZE=ON` would otherwise keep them. CMAKE_ARGS
+# comes last and wins.
 all:
 	@echo "note: the Makefile is deprecated, use: cmake -B $(BUILD_DIR) && cmake --build $(BUILD_DIR)" >&2
-	cmake -S . -B $(BUILD_DIR) $(CMAKE_ARGS)
+	cmake -S . -B $(BUILD_DIR) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) -DDL_SANITIZE=OFF $(CMAKE_ARGS)
 	cmake --build $(BUILD_DIR) -j
 	mkdir -p bin
 	cp $(BUILD_DIR)/bin/community $(BUILD_DIR)/bin/hierarchy bin/
@@ -21,7 +25,7 @@ all:
 community hierarchy: all
 
 Debug:
-	$(MAKE) all CMAKE_ARGS="-DCMAKE_BUILD_TYPE=Debug $(CMAKE_ARGS)"
+	$(MAKE) all BUILD_TYPE=Debug
 
 clean:
 	rm -rf $(BUILD_DIR) bin obj
