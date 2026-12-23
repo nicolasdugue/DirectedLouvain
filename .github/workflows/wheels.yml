@@ -19,6 +19,9 @@ on:
       - src/**
       - include/**
       - python/**
+      - tests/**                    # the wheel tests run tests/test_python_binding.py
+      - pytest.ini
+      - README.md                   # package long description
       - .github/workflows/wheels.yml
   workflow_dispatch:
     inputs:
@@ -32,6 +35,10 @@ on:
 concurrency:
   group: wheels-${{ github.ref }}
   cancel-in-progress: true
+
+# Read-only token for the build jobs; only the publication job gets id-token: write.
+permissions:
+  contents: read
 
 jobs:
   wheels:
@@ -98,7 +105,10 @@ jobs:
   publish-testpypi:
     name: Publish to TestPyPI
     needs: [wheels, sdist]
-    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_testpypi)
+    # A tag push publishes; a manual run publishes only when asked (even when started on a tag).
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
+      || (github.event_name == 'workflow_dispatch' && inputs.publish_testpypi)
     runs-on: ubuntu-latest
     environment:
       name: testpypi
@@ -113,3 +123,6 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           repository-url: https://test.pypi.org/legacy/
+          # Re-running a partly failed publication, or two manual runs on one commit,
+          # must not fail on the files already uploaded.
+          skip-existing: true
