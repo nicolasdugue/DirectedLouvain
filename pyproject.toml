@@ -67,3 +67,19 @@ test-command = "set DL_PYTHON_ONLY=1&& pytest {project}/tests/test_python_bindin
 
 [tool.cibuildwheel.macos.environment]
 MACOSX_DEPLOYMENT_TARGET = "10.15"
+
+# ---------------------------------------------------------------- linting (roadmap issue 21)
+# Advisory: run by pre-commit and by the non-blocking `lint` CI job. `ruff format` is only
+# applied in one dedicated commit once the open PR stack is merged (issue 21, step 2).
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+extend-exclude = ["docs/html", "python-binding/notebook", "*.ipynb"]
+force-exclude = true   # also when pre-commit passes the files explicitly
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY", "PT", "SIM"]
+
+[tool.ruff.lint.isort]
+# tests/tools modules are imported after a sys.path insertion (marked `# noqa: E402`).
+known-first-party = ["directedlouvain", "dlcli", "oracle", "gen_sbm"]
