@@ -17,6 +17,8 @@
 #ifndef COMMUNITY_HPP
 #define COMMUNITY_HPP
 
+#include <memory>
+
 #include "graph.hpp"
 #include "rng.hpp"
 
@@ -38,14 +40,14 @@ typedef struct count Count;
  */
 class Community {
     private:
-        Graph* g;                               /*!< A graph object to compute communities for */
-        Graph* community_graph;                 /*!< A copy of the original graph object to compute communities for */
+        std::unique_ptr<Graph> g;               /*!< A graph object to compute communities for */
+        std::unique_ptr<Graph> community_graph; /*!< A copy of the original graph object to compute communities for (null until run()) */
         unsigned int size;                      /*!< Number of nodes in the graph */
         double precision;                       /*!< A real number describing the minimum improvement on modularity to carry on computation */
         double gamma;                           /*!< Define the size of generated clusters. Higher gamma means smaller clusters */
         bool randomized;                        /*!< Use to shuffle or not the process order of nodes */
         uint64_t seed;                          /*!< Seed of the random generator (drawn if not given, always reported) */
-        dl::rng_t rng;                          /*!< Random generator, seeded once: a run is fully determined by its seed */
+        dl::rng_t rng;                          /*!< Random generator, re-seeded at each run(): a run is fully determined by its seed */
 
         vector<int> node_to_community;          /*!< Community to which each node belongs */
         vector < vector<int> > levels;          /*! Hierarchical community structure */
@@ -132,6 +134,10 @@ class Community {
             uint64_t seed);
         //! Destructor
         ~Community(); 
+
+        //! A Community owns its graphs: it can be neither copied nor assigned
+        Community(const Community&) = delete;
+        Community& operator=(const Community&) = delete;
 
         //! Getter for a specific level
         /*!
@@ -245,7 +251,7 @@ class Community {
 
         //! Getter for the graph to compute communities for
         inline const Graph *get_graph() {
-            return this->g; 
+            return this->g.get(); 
         }
         //! Getter for the size (i.e. number of communities)
         inline unsigned int get_size() const {
