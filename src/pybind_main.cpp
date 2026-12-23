@@ -12,9 +12,17 @@ namespace py = pybind11;
 
 PYBIND11_MODULE(directedlouvain, dl) {
     py::class_<Community>(dl, "Community")
-            .def(py::init<const string &, const double, const double, bool, bool, bool>(),
+            .def(py::init([](const string &filename, double precision, double gamma, bool reproducibility,
+                             bool renumbering, bool random, py::object seed) {
+                     if (seed.is_none())
+                         return new Community(filename, precision, gamma, reproducibility, renumbering, random);
+                     return new Community(filename, precision, gamma, reproducibility, renumbering, random,
+                                          seed.cast<uint64_t>());
+                 }),
                  py::arg("filename"), py::arg("precision") = 0.0001, py::arg("gamma") = 1,
-                 py::arg("reproducibility") = false, py::arg("renumbering") = true, py::arg("random"))
+                 py::arg("reproducibility") = false, py::arg("renumbering") = true, py::arg("random") = true,
+                 py::arg("seed") = py::none())
+            .def("get_seed", &Community::get_seed)
             .def("run", &Community::run,
                  py::arg("verbose") = false, py::arg("display_level") = -1, py::arg("filename_part") = "",
                  py::call_guard<py::scoped_ostream_redirect,
