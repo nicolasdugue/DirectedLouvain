@@ -44,6 +44,40 @@ TEST_CASE("modularity of the singleton partition", "[community][modularity]") {
     }
 }
 
+TEST_CASE("modularity(gamma) and quality() (roadmap issue 01)", "[community][modularity][gamma]") {
+    dltest::TempDir tmp;
+
+    SECTION("singleton partition: Q^gamma = -gamma * sum_u d_out(u) d_in(u) / m^2") {
+        // sinks_sources: sum_u d_out(u) d_in(u) = 9, m = 8, no self-loop
+        Community c(tmp.copy_data("sinks_sources.txt"), 0.0001, 0.5, false, true, false);
+        CHECK(c.modularity() == Approx(-9.0 / 64.0));          // default: standard Q_d (gamma = 1)
+        CHECK(c.modularity(1.0) == Approx(-9.0 / 64.0));
+        CHECK(c.modularity(0.5) == Approx(-4.5 / 64.0));
+        CHECK(c.modularity(2.0) == Approx(-18.0 / 64.0));
+        CHECK(c.quality() == Approx(c.modularity(0.5)));      // the optimised function uses the constructor's gamma
+        CHECK(c.get_gamma() == 0.5);
+        CHECK(c.quality_name() == "quality (gamma=0.5)");
+        c.run(false, kNoDisplay, "");  // see KNOWN BUG below: destroying a never-run Community crashes
+    }
+
+    SECTION("two triangles, gamma = 0.5") {
+        // Partition {0,1,2},{3,4,5}: inner weight 12/13; d_out = (7, 6), d_in = (6, 7), m = 13
+        // Q^0.5 = 12/13 - 0.5 * 84/169 = 114/169 ; Q (gamma = 1) = 72/169
+        Community c(tmp.copy_data("two_triangles_one_way.txt"), 0.0001, 0.5, false, true, false);
+        c.run(false, kNoDisplay, "");
+        REQUIRE(groups(c.get_last_level()) == std::set<std::set<unsigned>>{{0, 1, 2}, {3, 4, 5}});
+        CHECK(c.quality() == Approx(114.0 / 169.0).epsilon(1e-12));
+        CHECK(c.modularity() == Approx(72.0 / 169.0).epsilon(1e-12));
+    }
+
+    SECTION("gamma = 1: quality() is the modularity") {
+        Community c(tmp.copy_data("karate_weighted.txt"), 0.0001, 1.0, false, true, false);
+        c.run(false, kNoDisplay, "");
+        CHECK(c.quality() == c.modularity());
+        CHECK(c.quality_name() == "modularity");
+    }
+}
+
 TEST_CASE("deterministic run finds the two triangles", "[community][run]") {
     dltest::TempDir tmp;
     Community c(tmp.copy_data("two_triangles_one_way.txt"), 0.0001, 1.0, false, true, false);

@@ -1,0 +1,71 @@
+{
+  "expect": "ok",
+  "graph": "eu_core.txt",
+  "graph_sha256": "b9bb43085cdae07a6353e3d4ccac3f243383ac2a584ab96dd1b199e02044017e",
+  "id": "eu_core_gamma2_verbose",
+  "options": [
+    "-s",
+    "-l",
+    "-1",
+    "-v",
+    "-g",
+    "2"
+  ],
+  "returncode": 0,
+  "stderr": {
+    "levels_computed": 3,
+    "modularity": 0.386293,
+    "quality": 0.320145,
+    "quality_gamma": 2.0,
+    "verbose_levels": [
+      {
+        "arcs": 16064,
+        "level": 0,
+        "modularity_after": 0.315417,
+        "modularity_before": -0.003127,
+        "nodes": 986,
+        "weight": 16064.0
+      },
+      {
+        "arcs": 844,
+        "level": 1,
+        "modularity_after": 0.320145,
+        "modularity_before": 0.315417,
+        "nodes": 34,
+        "weight": 16064.0
+      },
+      {
+        "arcs": 496,
+        "level": 2,
+        "modularity_after": 0.320145,
+        "modularity_before": 0.320145,
+        "nodes": 23,
+        "weight": 16064.0
+      }
+    ]
+  },
+  "stdout_sha256": "78d5a809121738e74ca77670bc4c8ffae4c5e22c160619277b22d90334299c6d",
+  "tree": {
+    "block_sizes": [
+      986,
+      34,
+      23
+    ],
+    "blocks": 3,
+    "communities_per_level": [
+      34,
+      23,
+      23
+    ],
+    "oracle_modularity_per_level": [
+      0.37073136968436027,
+      0.38629281275049204,
+      0.38629281275049204
+    ],
+    "oracle_quality_per_level": [
+      0.3154169226356526,
+      0.32014538645715945,
+      0.32014538645715945
+    ]
+  }
+}

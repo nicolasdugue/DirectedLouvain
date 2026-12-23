@@ -46,6 +46,28 @@ Several options are available, among which:
 
 More options and information are provided using `./bin/community`
 
+### Modularity conventions
+
+The program optimises the generalised directed modularity (Arenas et al. 2007; Dugué & Perez 2022):
+
+$$Q_d^\gamma = \sum_{c} \left[ \frac{w_{in}(c)}{m} - \gamma\, \frac{d^{out}(c)\, d^{in}(c)}{m^2} \right]$$
+
+where `m` is the total arc weight, `w_in(c)` the weight of arcs with both ends in `c`, and
+`d^out(c)` / `d^in(c)` the weighted out-/in-degrees of `c`. A self-loop `(u,u,w)` counts once in
+`m`, once in `w_in`, once in `d^out(u)` and once in `d^in(u)`. This is the convention of NetworkX,
+igraph, scikit-network and leidenalg: all give the same value for the same partition, which the
+test-suite checks (`tests/test_crosslib.py`, `tests/tools/compare_libraries.py`).
+
+At the end of a run, two values are printed on the standard error:
+
+    modularity: 0.408163            # standard directed modularity (gamma = 1): the value to report
+    quality (gamma=0.5): 0.656463   # the function actually optimised, Q_d^gamma
+
+They are equal when `-g` is not used. With `-v`, the per-level lines `... increased from X to Y`
+give the optimised function (`quality (gamma=g)` when `gamma != 1`). In Python,
+`community.modularity()` (optionally `modularity(gamma=...)`) and `community.quality()` give the
+same values.
+
 Another possibility is to pass a binary file containing all information regarding the graph. 
 **We strongly recommand to generate the binary file using our program in a first place**. 
 Using any binary file compatible with our format would of course work (see the `load` function in the `src/graph.cpp` file, more information to come). 
