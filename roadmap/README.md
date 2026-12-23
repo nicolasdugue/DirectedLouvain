@@ -36,6 +36,7 @@ Chaque fichier de [`issues/`](issues/) deviendra **une issue GitHub, traitée pa
 | [15](issues/15-visualisation-hierarchie-exports.md) | [#30](https://github.com/nicolasdugue/DirectedLouvain/issues/30) | Visualisation de la hiérarchie et du temps, exports Gephi | P3 | viz | 08, 10, 14 | v1.3 |
 | [16](issues/16-raffinement-leiden-dirige.md) | [#31](https://github.com/nicolasdugue/DirectedLouvain/issues/31) | Raffinement Leiden dirigé | P4 | cpp-core | 00, 01, 02 | v2.0 |
 | [17](issues/17-performance-grands-graphes.md) | [#32](https://github.com/nicolasdugue/DirectedLouvain/issues/32) | Performance et mémoire sur grands graphes (#2, #6) | P4 (17a : P2) | cpp-core | 00, 02, 03 | v2.0 |
+| [21](issues/21-qualite-code-linters.md) | à créer | Formateurs, linters, clang-tidy et CodeQL (non bloquants, puis reformatage unique) | P2 | build, ci | 00, 03 | v1.1 |
 
 **Priorités** :
 - **P0** bloquant, avant toute diffusion ;
@@ -76,6 +77,7 @@ graph LR
   01 --> 16
   02 --> 17[17 Performance]
   03 --> 17
+  03 --> 21[21 Linters]
 ```
 
 ## Ordre de mise en œuvre conseillé
@@ -83,6 +85,7 @@ graph LR
 2. **18 et 19** (résultats faux) dès que 00 est mergée ; **20** ensuite.
 3. **01, 02 et 03** en parallèle : ils touchent des fichiers distincts (calcul de Q / générateur aléatoire / build). On merge 03 avant 02 pour vérifier le déterminisme multi-OS.
 4. **06 → 07 → 08**, avec **04** en parallèle (packaging) : release **v1.1** sur PyPI dès que 07 est mergée.
+   - **21** : configurations et job `lint` non bloquant tout de suite ; reformatage unique seulement **après la fusion de la pile de PR ouvertes**, pour ne pas créer de conflits.
 5. **12, puis 10, 14, 09** ; **11** au fil de l'eau.
 6. **05, 13, 15**, puis **17a** (gain mémoire sans risque).
 7. **16** et le reste de **17** : chantiers de recherche, avec note de conception d'abord.

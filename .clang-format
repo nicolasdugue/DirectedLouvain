@@ -1,0 +1,21 @@
+# clang-format 18 (pinned in .pre-commit-config.yaml) — roadmap issue 21.
+#
+# Chosen to stay close to the existing code and minimise the one-shot reformatting diff
+# (step 2 of issue 21): measured on src/, include/ and tests/cpp/, this style changes
+# ~405 of 2443 lines (~120 of them are only trailing whitespace), against ~800 for plain
+# LLVM/Google with a 4-space indent.
+#
+#   - 4-space indent, attached braces, `if (` / `for (` (the majority form in the code);
+#   - access modifiers indented inside classes (`    public:` then members at 8);
+#   - ColumnLimit 0: never re-wrap existing lines (many Doxygen-commented lines are long);
+#   - trailing comments and includes left where they are (include order can matter).
+BasedOnStyle: Google
+Language: Cpp
+Standard: c++11
+IndentWidth: 4
+ColumnLimit: 0
+IndentAccessModifiers: true
+AlignTrailingComments:
+  Kind: Leave
+SortIncludes: Never
+ReflowComments: false
