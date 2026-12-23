@@ -4,6 +4,7 @@
 
 #include <map>
 #include <set>
+#include <type_traits>
 
 #include "community.hpp"
 #include "test_helpers.hpp"
@@ -33,14 +34,12 @@ TEST_CASE("modularity of the singleton partition", "[community][modularity]") {
         // d_out = (1,1,2,1,1,1,1), d_in = (1,1,1,3,1,1,0) -> sum = 1+1+2+3+1+1+0 = 9 -> Q = -9/64
         Community c(tmp.copy_data("sinks_sources.txt"), 0.0001, 1.0, false, true, false);
         CHECK(c.modularity() == Approx(-9.0 / 64.0));
-        c.run(false, kNoDisplay, "");  // see KNOWN BUG below: destroying a never-run Community crashes
     }
 
     SECTION("weighted with self-loops (GitHub issue #11 graph)") {
         // Same value as the undirected Louvain of Blondel et al. on the symmetrised graph: -0.172653...
         Community c(tmp.copy_data("issue11_selfloops_weighted.txt"), 0.0001, 1.0, false, true, false);
         CHECK(c.modularity() == Approx(-0.1726530612244898).epsilon(1e-12));
-        c.run(false, kNoDisplay, "");  // see KNOWN BUG below
     }
 }
 
@@ -57,7 +56,6 @@ TEST_CASE("modularity(gamma) and quality() (roadmap issue 01)", "[community][mod
         CHECK(c.quality() == Approx(c.modularity(0.5)));      // the optimised function uses the constructor's gamma
         CHECK(c.get_gamma() == 0.5);
         CHECK(c.quality_name() == "quality (gamma=0.5)");
-        c.run(false, kNoDisplay, "");  // see KNOWN BUG below: destroying a never-run Community crashes
     }
 
     SECTION("two triangles, gamma = 0.5") {
@@ -126,10 +124,64 @@ TEST_CASE("constructor from a Graph object equals constructor from file", "[comm
     CHECK(from_graph.get_last_level() == from_file.get_last_level());
 }
 
-TEST_CASE("KNOWN BUG: destroying a Community whose run() was never called deletes an uninitialised pointer",
-          "[community][.known-bug]") {
-    // ~Community() deletes community_graph, which is only allocated in run(): undefined behaviour (segfault here).
+// Roadmap issue 20c: ownership of the graphs held by Community.
+
+TEST_CASE("destroying a Community whose run() was never called", "[community][ownership]") {
+    // community_graph is only allocated in run(): it used to be deleted uninitialised (segfault).
     dltest::TempDir tmp;
     { Community c(tmp.copy_data("sinks_sources.txt"), 0.0001, 1.0, false, true, false); }
+    { Graph g(tmp.copy_data("karate_weighted.txt"), false, true); Community c(g, 0.0001, 1.0, false, true, false); }
     SUCCEED("no crash");
+}
+
+TEST_CASE("a Community cannot be copied", "[community][ownership]") {
+    // The implicit copy shared the raw owning pointers: Community c2 = c; ended in a double delete.
+    static_assert(!std::is_copy_constructible<Community>::value, "Community must not be copyable");
+    static_assert(!std::is_copy_assignable<Community>::value, "Community must not be copy-assignable");
+    SUCCEED();
+}
+
+TEST_CASE("run() twice on the same object gives the same result", "[community][ownership][run]") {
+    // The second run() used to leak the last aggregated graph (seen by LSan in the sanitized build),
+    // to append to the levels of the first run (so get_level() kept returning them) and to continue
+    // the random sequence instead of replaying it.
+    dltest::TempDir tmp;
+    std::string file = tmp.copy_data("karate_weighted.txt");
+
+    SECTION("random order, fixed seed") {
+        Community c(file, 0.0001, 1.0, false, true, true, 42);
+        int l1 = c.run(false, kNoDisplay, "");
+        std::vector<std::map<unsigned int, unsigned int>> first;
+        for (int l = 0; l < l1; ++l) first.push_back(c.get_level(l));
+        double q1 = c.modularity();
+
+        int l2 = c.run(false, kNoDisplay, "");
+        REQUIRE(l2 == l1);
+        for (int l = 0; l < l2; ++l) CHECK(c.get_level(l) == first[l]);
+        CHECK(c.modularity() == q1);
+
+        // ... and the same as a fresh object with the same seed
+        Community fresh(file, 0.0001, 1.0, false, true, true, 42);
+        REQUIRE(fresh.run(false, kNoDisplay, "") == l1);
+        CHECK(fresh.get_last_level() == first.back());
+        CHECK(fresh.modularity() == q1);
+    }
+
+    SECTION("deterministic order, many runs") {
+        Community c(file, 0.0001, 1.0, false, true, false);
+        int l1 = c.run(false, kNoDisplay, "");
+        auto last = c.get_last_level();
+        for (int i = 0; i < 5; ++i) {
+            CHECK(c.run(false, kNoDisplay, "") == l1);
+            CHECK(c.get_last_level() == last);
+        }
+    }
+
+    SECTION("levels are complete and consistent after the second run") {
+        Community c(tmp.copy_data("two_triangles_one_way.txt"), 0.0001, 1.0, false, true, false);
+        c.run(false, kNoDisplay, "");
+        CHECK(c.run(false, kNoDisplay, "") == 2);
+        CHECK(groups(c.get_last_level()) == std::set<std::set<unsigned>>{{0, 1, 2}, {3, 4, 5}});
+        CHECK(c.modularity() == Approx(72.0 / 169.0).epsilon(1e-12));
+    }
 }
