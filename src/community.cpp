@@ -1,3 +1,4 @@
+#include <stdexcept>
 #include "../include/community.hpp"
 #include <climits>
 #include <sstream>      // std::ostringstream
@@ -55,7 +56,8 @@ Community::~Community() {}
 void Community::init_partition(string filename) {
     ifstream finput;
     finput.open(filename, fstream:: in);
-    assert(finput.rdstate() == ios::goodbit);
+    if (!finput)
+        throw runtime_error("cannot open partition file '" + filename + "'");
 
     unsigned int node, comm;
     while (finput >> node >> comm) {

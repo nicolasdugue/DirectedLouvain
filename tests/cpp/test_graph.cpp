@@ -9,6 +9,8 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <set>
+#include <stdexcept>
+#include <string>
 #include <utility>
 
 #include "graph.hpp"
@@ -167,4 +169,63 @@ TEST_CASE("KNOWN BUG: adjacency-list constructors leave the weighted flag uninit
     std::vector<std::vector<unsigned int>> adj_unweighted = {{1}, {0}};
     Graph h(adj_unweighted, false, false, false, false);
     CHECK_FALSE(h.is_weighted());
+}
+
+// --------------------------------------------------------------------------- input parsing (roadmap 20)
+
+TEST_CASE("tab-separated and space-separated edge lists are read identically", "[graph][parsing]") {
+    dltest::TempDir tmp;
+    Graph spaces(tmp.write("spaces.txt", "0 1 5\n1 2 2.5\n2 0 1\n"), false, true);
+    Graph tabs(tmp.write("tabs.txt", "0\t1\t5\n1\t2\t2.5\n2\t0\t1\n"), false, true);
+    Graph mixed(tmp.write("mixed.txt", "0 \t1\t 5\r\n1\t2 2.5\r\n2\t0\t1\r\n"), false, true);
+    for (Graph *g : {&tabs, &mixed}) {
+        CHECK(g->is_weighted());
+        CHECK(g->get_nodes() == spaces.get_nodes());
+        CHECK(g->get_arcs() == spaces.get_arcs());
+        CHECK(g->get_total_weight() == Approx(spaces.get_total_weight()));
+    }
+    CHECK(spaces.get_total_weight() == Approx(8.5));
+}
+
+TEST_CASE("blank lines and # / % comments are skipped", "[graph][parsing]") {
+    dltest::TempDir tmp;
+    Graph g(tmp.write("comments.txt", "# SNAP header\n% Matrix Market\n\n0 1\n   \n1 2\n"), false, true);
+    CHECK(g.get_nodes() == 3);
+    CHECK(g.get_arcs() == 2);
+}
+
+TEST_CASE("malformed input files are rejected with an exception, also in Release", "[graph][parsing]") {
+    dltest::TempDir tmp;
+    CHECK_THROWS_AS(Graph(tmp.write("one_field.txt", "0 1\n1\n1 2\n"), false, true), std::invalid_argument);
+    CHECK_THROWS_AS(Graph(tmp.write("letters.txt", "0 a\n"), false, true), std::invalid_argument);
+    CHECK_THROWS_AS(Graph(tmp.write("negative_id.txt", "-1 2\n"), false, true), std::invalid_argument);
+    CHECK_THROWS_AS(Graph(tmp.write("float_id.txt", "0.5 2\n"), false, true), std::invalid_argument);
+    CHECK_THROWS_AS(Graph(tmp.write("huge_id.txt", "0 99999999999\n"), false, true), std::invalid_argument);
+    CHECK_THROWS_AS(Graph(tmp.write("bad_weight.txt", "0 1 abc\n"), false, true), std::invalid_argument);
+    CHECK_THROWS_AS(Graph(tmp.write("comma_weight.txt", "0 1 0,5\n"), false, true), std::invalid_argument);
+    CHECK_THROWS_AS(Graph(tmp.write("nan_weight.txt", "0 1 nan\n"), false, true), std::invalid_argument);
+    CHECK_THROWS_AS(Graph(tmp.write("negative_weight.txt", "0 1 -2\n"), false, true), std::invalid_argument);
+    CHECK_THROWS_AS(Graph(tmp.write("empty.txt", ""), false, true), std::invalid_argument);
+    CHECK_THROWS_AS(Graph(tmp.write("only_comments.txt", "# nothing\n\n"), false, true), std::invalid_argument);
+    CHECK_THROWS_AS(Graph(tmp.path("does_not_exist.txt"), false, true), std::runtime_error);
+    CHECK_THROWS_AS(Graph(tmp.path("does_not_exist.bin"), false, true), std::runtime_error);
+}
+
+TEST_CASE("the error message names the file and the line", "[graph][parsing]") {
+    dltest::TempDir tmp;
+    std::string path = tmp.write("bad.txt", "0 1\n# comment\n1\n");
+    try {
+        Graph g(path, false, true);
+        FAIL("no exception");
+    } catch (const std::invalid_argument &e) {
+        CHECK(std::string(e.what()).find(path + ":3:") != std::string::npos);
+    }
+}
+
+TEST_CASE("every copy of a repeated self-loop counts in w_in", "[graph][selfloops]") {
+    dltest::TempDir tmp;
+    Graph g(tmp.write("dup_loops.txt", "0 0\n0 0\n0 1\n1 1 2.5\n1 1 0.5\n1 0\n"), false, true);
+    CHECK(g.count_selfloops(0) == Approx(2.0));
+    CHECK(g.count_selfloops(1) == Approx(3.0));
+    CHECK(g.weighted_out_degree(1) == Approx(4.0));
 }

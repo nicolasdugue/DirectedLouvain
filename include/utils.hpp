@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <cctype>
 #include <cerrno>
+#include <climits>
+#include <cmath>
 #include <cstdlib>
 #include <iostream>
 #include <string>
@@ -101,6 +103,17 @@ static const cli_option *find_long_option(const string &name, bool &ambiguous) {
     exit(1);
 }
 
+// Strict number parsing: the whole value must be a number (atof/atoi silently read
+// "0,5" as 0 and "abc" as 0, and atoi overflows).
+static double parse_non_negative_double(const string &label, const string &value) {
+    char *end = nullptr;
+    errno = 0;
+    double parsed = strtod(value.c_str(), &end);
+    if (value.empty() || end != value.c_str() + value.size() || errno == ERANGE || !std::isfinite(parsed) || parsed < 0)
+        cli_error("Option " + label + " expects a non-negative number (got '" + value + "'; use '.' as decimal separator)");
+    return parsed;
+}
+
 static string option_label(const cli_option &o) {
     return string("-") + o.short_name + "|--" + o.long_name;
 }
@@ -127,7 +140,7 @@ static void apply_option(char *prog_name, const cli_option &o, const string &val
             else {
                 errno = 0;
                 unsigned long long parsed = strtoull(value.c_str(), nullptr, 10);
-                if (errno == ERANGE || parsed > UINT64_MAX)
+                if (errno == ERANGE)
                     cli_error("Option -S|--seed: value out of range (unsigned 64-bit integer)");
                 seed = static_cast<uint64_t>(parsed);
                 seed_given = true;
@@ -140,15 +153,23 @@ static void apply_option(char *prog_name, const cli_option &o, const string &val
             filename_part = value;
             break;
         case 'q':
-            precision = atof(value.c_str());
+            precision = parse_non_negative_double(option_label(o), value);
             break;
         case 'g':
-            resolution = atof(value.c_str());
+            resolution = parse_non_negative_double(option_label(o), value);
             break;
         case 'l':
-            if (value.find_first_not_of("0123456789") != string::npos && value != "-1" && value != "-2")
-                cli_error("Option -l|--level expects a number as argument");
-            display_level = atoi(value.c_str());
+            if (value == "-1" || value == "-2")
+                display_level = value == "-1" ? -1 : -2;
+            else {
+                if (value.empty() || value.find_first_not_of("0123456789") != string::npos)
+                    cli_error("Option -l|--level expects a number as argument");
+                errno = 0;
+                unsigned long long parsed = strtoull(value.c_str(), nullptr, 10);
+                if (errno == ERANGE || parsed > static_cast<unsigned long long>(INT_MAX))
+                    cli_error("Option -l|--level: value out of range");
+                display_level = static_cast<int>(parsed);
+            }
             break;
         case 'v':
             verbose = true;

@@ -1,5 +1,6 @@
 #include <string>
 #include <cstring>
+#include <stdexcept>
 
 
 #include "../include/graph.hpp"
@@ -25,7 +26,7 @@ Graph::Graph(string filename, bool reproducibility, bool renumbering, bool verbo
     vector<vector<pair<unsigned int,double> > > LOUT;
     vector<vector<pair<unsigned int,double> > > LIN;
 
-    string extension = filename.substr(filename.size()-4,filename.size());
+    string extension = filename.size() >= 4 ? filename.substr(filename.size()-4) : "";
 
     this->weighted = false;
     if(extension!=".bin") {
@@ -120,11 +121,14 @@ void Graph::load(string filename, bool verbose) {
     /* TODO --- first bit to read should indicate whether the graph is weighted */
     ifstream finput;
     finput.open(filename, fstream:: in | fstream::binary);
-    assert(finput.rdstate() == ios::goodbit);
+    if (!finput)
+        throw runtime_error("cannot open binary graph file '" + filename + "'");
     this->outcoming_weights.resize(0);
     this->incoming_weights.resize(0);
 
     finput.read((char*) & this->nodes, sizeof(unsigned int));
+    if (!finput || this->nodes == 0)
+        throw invalid_argument("binary graph file '" + filename + "' is empty or truncated");
     if(verbose) 
         cerr << "number of nodes: " << this->nodes << endl;
 
@@ -184,16 +188,15 @@ void Graph::display() const {
 double Graph::count_selfloops(unsigned int node) {
     assert(node<this->nodes);
     size_t p = this->out_neighbors(node);
+    // Sum over all the entries: an input edge list may repeat a self-loop (level-0 arcs are
+    // not merged), and every copy counts in w_in, as in the out- and in-degrees.
+    double loops = 0.;
     for (unsigned int i=0 ; i < this->out_degree(node) ; ++i) {
-        if (this->outcoming_arcs[p+i]==node) {
-            if (this->weighted)
-                return this->outcoming_weights[p+i];
-            else 
-                return 1.;
-        }
+        if (this->outcoming_arcs[p+i]==node)
+            loops += this->weighted ? this->outcoming_weights[p+i] : 1.;
     }
 
-    return 0.;
+    return loops;
 }
 
 double Graph::weighted_out_degree(unsigned int node) {

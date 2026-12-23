@@ -17,16 +17,22 @@
 #include "../include/community.hpp"
 #include "../include/utils.hpp" 
 #include <chrono>
+#include <memory>
 #include <sstream>
 
-int main(int argc, char ** argv) {
+static int run_main(int argc, char ** argv) {
     auto start = chrono::high_resolution_clock::now();
     parse_args(argc, argv);
+    if (filename.empty()) {
+        cerr << "Option -f|--file is required (input graph)" << endl;
+        return EXIT_FAILURE;
+    }
 
     // Creating Community object
-    Community *c = seed_given
+    // unique_ptr: released even when run() throws (unreadable partition file)
+    unique_ptr<Community> c(seed_given
         ? new Community(filename, precision, resolution, reproducibility, renumbering, randomized, seed)
-        : new Community(filename, precision, resolution, reproducibility, renumbering, randomized);
+        : new Community(filename, precision, resolution, reproducibility, renumbering, randomized));
     // The seed is always reported in random mode, so that any run can be replayed with -S
     if (c->is_randomized())
         cerr << "seed: " << c->get_seed() << endl;
@@ -54,8 +60,15 @@ int main(int argc, char ** argv) {
     time_taken *= 1e-9;
     cerr << "computing communities in: " << fixed << time_taken << setprecision(9) << " seconds" << endl;
 
-    // Releasing memory
-    delete c;
-
     return EXIT_SUCCESS;
+}
+
+int main(int argc, char ** argv) {
+    // Input errors (unreadable or malformed files) are exceptions: report them and exit with 1
+    try {
+        return run_main(argc, argv);
+    } catch (const exception &e) {
+        cerr << "Error: " << e.what() << endl;
+    }
+    return EXIT_FAILURE;
 }
