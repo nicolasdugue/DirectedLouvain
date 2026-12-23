@@ -36,7 +36,7 @@ Paper = "https://doi.org/10.1016/j.physa.2022.127798"
 
 [tool.scikit-build]
 minimum-version = "build-system.requires"
-cmake.version = ">=3.15"
+cmake.version = ">=3.18"   # FindPython3 Development.Module
 build.targets = ["_core"]
 install.components = ["python"]
 wheel.packages = ["python/directedlouvain"]

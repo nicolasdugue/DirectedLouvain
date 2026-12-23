@@ -19,7 +19,7 @@ The directed modularity is proved to be more efficient in the case of directed g
 ---
 ## Installation
 
-Requirements: a C++11 compiler and [CMake](https://cmake.org/) ≥ 3.15. No submodule, no SSH key:
+Requirements: a C++11 compiler and [CMake](https://cmake.org/) ≥ 3.18. No submodule, no SSH key:
 
     git clone https://github.com/nicolasdugue/DirectedLouvain.git
     cd DirectedLouvain

@@ -12,7 +12,8 @@
 #   -DDL_SANITIZE=ON       AddressSanitizer + UndefinedBehaviorSanitizer (GCC/Clang)
 #   -DDL_STRICT_WARNINGS=ON    also -Wconversion -Wsign-conversion (noisy for now, roadmap issue 21)
 #   -DDL_WARNINGS_AS_ERRORS=ON -Werror / /WX on the project's own targets
-cmake_minimum_required(VERSION 3.15)
+# 3.18: first version with the Development.Module component of FindPython3 (DL_BUILD_PYTHON)
+cmake_minimum_required(VERSION 3.18)
 
 # compile_commands.json for clang-tidy and editors, unless set by the user (before project():
 # the generator defines the variable; ignored by the Visual Studio and Xcode generators)
@@ -78,6 +79,10 @@ target_link_libraries(directedlouvain_core PRIVATE $<BUILD_INTERFACE:dl_warnings
 
 
 if(DL_SANITIZE)
+    if(NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        message(FATAL_ERROR "DL_SANITIZE=ON needs GCC or Clang (ASan + UBSan flags); "
+                            "compiler found: ${CMAKE_CXX_COMPILER_ID}")
+    endif()
     add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
     add_link_options(-fsanitize=address,undefined)
     target_compile_options(directedlouvain_core PUBLIC -fsanitize=address,undefined -fno-omit-frame-pointer)

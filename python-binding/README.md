@@ -3,7 +3,7 @@
 ---
 ## Install the `python` package
 
-From the root of the repository (needs a C++ compiler and CMake ≥ 3.15; pybind11 is fetched
+From the root of the repository (needs a C++ compiler and CMake ≥ 3.18; pybind11 is fetched
 automatically):
 
     pip install .
