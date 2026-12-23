@@ -1,16 +1,17 @@
 # [Python binding](#pythonbinding)                       
 
 ---
-## Build the `python` module
+## Install the `python` package
 
-From the root of the repository (no submodule needed: pybind11 is found on the system or
-downloaded over HTTPS by CMake):
+From the root of the repository (needs a C++ compiler and CMake ≥ 3.15; pybind11 is fetched
+automatically):
 
-    cmake -B build -DDL_BUILD_PYTHON=ON
-    cmake --build build -j
+    pip install .
 
-The module is in `build/python/`. Add this directory to `PYTHONPATH` (or copy the `.so` file
-next to your script), then `import directedlouvain`. A `pip install` is planned (roadmap issue 04).
+Then `import directedlouvain` works from any directory. The compiled extension is
+`directedlouvain._core`, wrapped by the pure-Python package in `python/directedlouvain/`.
+For development, `cmake -B build -DDL_BUILD_PYTHON=ON && cmake --build build` builds the same
+package in `build/python/` (use `PYTHONPATH=build/python`).
 
 The library is minimalist on purpose, with the following methods:
 

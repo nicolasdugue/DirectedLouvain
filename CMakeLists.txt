@@ -6,7 +6,8 @@
 #   ./build/bin/community -h
 #
 # Options:
-#   -DDL_BUILD_PYTHON=ON   Python module (pybind11 found on the system, or downloaded over HTTPS)
+#   -DDL_BUILD_PYTHON=ON   Python package in build/python/ (pybind11 found on the system, or downloaded
+#                          over HTTPS). `pip install .` builds the same package (pyproject.toml).
 #   -DDL_BUILD_TESTS=ON    C++ unit tests (Catch2, downloaded over HTTPS), run with ctest
 #   -DDL_SANITIZE=ON       AddressSanitizer + UndefinedBehaviorSanitizer (GCC/Clang)
 cmake_minimum_required(VERSION 3.15)
@@ -80,9 +81,26 @@ if(DL_BUILD_PYTHON)
             URL_HASH SHA256=e08cb87f4773da97fa7b5f035de8763abc656d87d5773e62f6da0587d1f0ec20)
         FetchContent_MakeAvailable(pybind11)
     endif()
-    pybind11_add_module(directedlouvain src/pybind_main.cpp)
-    target_link_libraries(directedlouvain PRIVATE directedlouvain_core)
-    set_target_properties(directedlouvain PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/python)
+    # Extension directedlouvain._core, wrapped by the pure-Python package python/directedlouvain
+    pybind11_add_module(_core src/pybind_main.cpp)
+    target_link_libraries(_core PRIVATE directedlouvain_core)
+    if(SKBUILD)
+        # pip install / wheel (scikit-build-core): the package files come from wheel.packages
+        install(TARGETS _core LIBRARY DESTINATION directedlouvain COMPONENT python)
+    else()
+        # Plain CMake build: an importable package in build/python/ (PYTHONPATH=build/python)
+        set(DL_PY_PKG ${CMAKE_BINARY_DIR}/python/directedlouvain)
+        set_target_properties(_core PROPERTIES
+            LIBRARY_OUTPUT_DIRECTORY ${DL_PY_PKG}
+            LIBRARY_OUTPUT_DIRECTORY_RELEASE ${DL_PY_PKG}
+            LIBRARY_OUTPUT_DIRECTORY_DEBUG ${DL_PY_PKG})
+        file(GLOB DL_PY_FILES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/python/directedlouvain/*.py
+                                                  ${PROJECT_SOURCE_DIR}/python/directedlouvain/*.pyi
+                                                  ${PROJECT_SOURCE_DIR}/python/directedlouvain/py.typed)
+        add_custom_command(TARGET _core POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${DL_PY_FILES} ${DL_PY_PKG}
+            COMMENT "Copying the Python package next to the extension")
+    endif()
 endif()
 
 # ---------------------------------------------------------------- tests
