@@ -55,6 +55,10 @@ The graph **must** be in edgelist format, that is one edge per line as follows (
 
     src dest [weight]
 
+Fields are separated by spaces and/or tabs (Windows line endings are accepted); further columns are ignored.
+Blank lines and lines starting with `#` or `%` (SNAP / Matrix Market headers) are skipped.
+Node identifiers are non-negative integers (at most 2^32 − 1) and weights are non-negative finite numbers, with `.` as decimal separator.
+Any other line is an error: the program stops with `file:line: message` and exit code 1 (`ValueError` from Python).
 Weighted graphs are automatically recognized by the program and there is no need to specify it in the command line. 
 Moreover, it is **mandatory** that vertices of the input graph are numbered from `0` to `n-1`. 
 To ensure a proper computation of the communities, the default computation encompasses a renumbering of the input graph. 

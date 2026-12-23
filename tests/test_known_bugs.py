@@ -2,8 +2,8 @@
 
 Each test states the CORRECT behaviour and is marked xfail(strict=True): it
 documents the bug today and turns red (XPASS) as soon as a fix lands, so that
-the fixing PR removes the marker. Crash cases (-p, empty graph) are frozen in
-tests/cases.json with "expect": "crash".
+the fixing PR removes the marker. The remaining crash case (-p) is frozen in
+tests/cases.json with "expect": "crash"; input errors are tested in test_cli.py.
 """
 import subprocess
 

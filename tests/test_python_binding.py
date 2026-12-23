@@ -92,3 +92,20 @@ def test_run_twice_on_the_same_object(tmp_path, capfd):
     community.run(display_level=-3)
     assert [community.get_level(l) for l in range(levels[0])] == first
     assert community.modularity() == q
+
+
+def test_input_errors_are_python_exceptions(tmp_path):
+    """Fichier mal formé -> ValueError, fichier absent -> RuntimeError (roadmap issue 20) :
+    plus d'assert (absent en Release : graphe faux en silence) ni de crash de l'interpréteur."""
+    bad = tmp_path / "bad.txt"
+    bad.write_text("0 1\n1\n")
+    with pytest.raises(ValueError, match=r"bad\.txt:2: expected"):
+        dl.Community(str(bad))
+    with pytest.raises(ValueError, match="contains no arc"):
+        (tmp_path / "empty.txt").write_text("")
+        dl.Community(str(tmp_path / "empty.txt"))
+    with pytest.raises(RuntimeError, match="cannot open input file"):
+        dl.Community(str(tmp_path / "missing.txt"))
+    community = dl.Community(copy_graph("karate_weighted.txt", tmp_path), random=False)
+    with pytest.raises(RuntimeError, match="cannot open partition file"):
+        community.run(display_level=0, filename_part=str(tmp_path / "missing.part"))

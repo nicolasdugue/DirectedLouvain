@@ -16,6 +16,6 @@ Ne jamais modifier un fichier existant : cela invaliderait les goldens (chaque g
 | `sinks_sources.txt` | 7 / 8 | non | source pure (6) ; Q calculable à la main (0.375) |
 | `two_triangles_one_way.txt` | 6 / 13 | non | deux triangles réciproques reliés par un arc ; Q = 72/169 |
 | `single_node_selfloop.txt` | 1 / 1 | non | cas dégénéré |
-| `empty.txt` | 0 / 0 | — | cas dégénéré (crash connu) |
+| `empty.txt` | 0 / 0 | — | cas dégénéré : erreur explicite « contains no arc » (`test_cli.py`) |
 
 Les graphes « métier » de plus grande taille (benchmarks) ne sont pas versionnés : ils sont générés à la volée par `tests/tools/gen_sbm.py`.

@@ -26,7 +26,7 @@ def read_edgelist(path):
     with open(path) as f:
         for line in f:
             parts = line.split()
-            if not parts:
+            if not parts or parts[0][0] in "#%":   # blank line or comment, as in the C++ reader
                 continue
             src.append(int(parts[0]))
             dst.append(int(parts[1]))
