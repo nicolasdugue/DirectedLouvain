@@ -10,5 +10,5 @@
     "-p",
     "karate_halves.part"
   ],
-  "returncode": -11
+  "returncode": "nonzero"
 }

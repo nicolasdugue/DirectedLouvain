@@ -49,6 +49,9 @@ def summarize(case, result):
         "returncode": result.returncode,
     }
     if summary["expect"] == "crash":
+        # The exact signal of a crash (SIGSEGV -11, SIGABRT -6...) depends on the platform and
+        # libc: only the fact that the run fails is part of the reference.
+        summary["returncode"] = "nonzero"
         return summary
 
     info = parse_stderr(result.stderr)

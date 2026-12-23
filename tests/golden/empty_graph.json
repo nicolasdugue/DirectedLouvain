@@ -8,5 +8,5 @@
     "-l",
     "-1"
   ],
-  "returncode": -11
+  "returncode": "nonzero"
 }
