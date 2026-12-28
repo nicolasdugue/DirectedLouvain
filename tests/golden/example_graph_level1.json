@@ -1,0 +1,33 @@
+{
+  "expect": "ok",
+  "graph": "example_graph.txt",
+  "graph_sha256": "cce73c32e4980c27c485576f57478c816d88063896fd90829fc8547dc4fbd6f3",
+  "id": "example_graph_level1",
+  "options": [
+    "-s",
+    "-l",
+    "1"
+  ],
+  "returncode": 0,
+  "stderr": {
+    "levels_computed": 4,
+    "modularity": 0.829874,
+    "verbose_levels": []
+  },
+  "stdout_sha256": "83901ccbc478b2dd4f02254950d4ef7dc9e3dc6a4760fecc059fa4353316335c",
+  "tree": {
+    "block_sizes": [
+      18291
+    ],
+    "blocks": 1,
+    "communities_per_level": [
+      487
+    ],
+    "oracle_modularity_per_level": [
+      0.774962277185125
+    ],
+    "oracle_quality_per_level": [
+      0.774962277185125
+    ]
+  }
+}

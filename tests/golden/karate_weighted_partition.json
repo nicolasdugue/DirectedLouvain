@@ -1,0 +1,14 @@
+{
+  "expect": "crash",
+  "graph": "karate_weighted.txt",
+  "graph_sha256": "d64857c9cba7f6186f35ea684be61f7d757c65e9bf8240d26912325d80c507ca",
+  "id": "karate_weighted_partition",
+  "options": [
+    "-s",
+    "-l",
+    "-1",
+    "-p",
+    "karate_halves.part"
+  ],
+  "returncode": "nonzero"
+}

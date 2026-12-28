@@ -1,0 +1,33 @@
+{
+  "expect": "ok",
+  "graph": "single_node_selfloop.txt",
+  "graph_sha256": "0ccdb5a77ba5bf7687f2565a8ed97dfb9c1af45503c496fb646312239fab5101",
+  "id": "single_node_selfloop",
+  "options": [
+    "-s",
+    "-l",
+    "-1"
+  ],
+  "returncode": 0,
+  "stderr": {
+    "levels_computed": 1,
+    "modularity": 0.0,
+    "verbose_levels": []
+  },
+  "stdout_sha256": "39559171e9b0869c0728515715c13033f4359e7da29093d47a0df260de9a0acb",
+  "tree": {
+    "block_sizes": [
+      1
+    ],
+    "blocks": 1,
+    "communities_per_level": [
+      1
+    ],
+    "oracle_modularity_per_level": [
+      0.0
+    ],
+    "oracle_quality_per_level": [
+      0.0
+    ]
+  }
+}

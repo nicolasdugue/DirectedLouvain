@@ -1,0 +1,37 @@
+{
+  "expect": "ok",
+  "graph": "big_ids.txt",
+  "graph_sha256": "b108940e9b9a520f463a94eec020b4d0396353cd9417cfa6db240013be912b98",
+  "id": "big_ids",
+  "options": [
+    "-s",
+    "-l",
+    "-1"
+  ],
+  "returncode": 0,
+  "stderr": {
+    "levels_computed": 2,
+    "modularity": 0.367347,
+    "verbose_levels": []
+  },
+  "stdout_sha256": "d3484bbcdef74b2a5513f4e6a76ec84413b0bdbfbb4c8d540406f566b82a2d73",
+  "tree": {
+    "block_sizes": [
+      6,
+      2
+    ],
+    "blocks": 2,
+    "communities_per_level": [
+      2,
+      2
+    ],
+    "oracle_modularity_per_level": [
+      0.36734693877551017,
+      0.36734693877551017
+    ],
+    "oracle_quality_per_level": [
+      0.36734693877551017,
+      0.36734693877551017
+    ]
+  }
+}

@@ -44,3 +44,8 @@ README_DOXYGEN.md
 
 python-binding/build/*
 !python-binding/build/python-use.py
+
+# Tests
+build-tests*/
+.pytest_cache/
+__pycache__/

@@ -1,0 +1,55 @@
+{
+  "expect": "ok",
+  "graph": "issue11_selfloops_weighted.txt",
+  "graph_sha256": "4d4d0ac7ad0219e5b6e89714dba480b8c4267369efb7abb24609c57e3b9d8b32",
+  "id": "issue11_selfloops",
+  "options": [
+    "-s",
+    "-l",
+    "-1",
+    "-v"
+  ],
+  "returncode": 0,
+  "stderr": {
+    "levels_computed": 2,
+    "modularity": 0.145306,
+    "verbose_levels": [
+      {
+        "arcs": 10,
+        "level": 0,
+        "modularity_after": 0.116735,
+        "modularity_before": -0.172653,
+        "nodes": 4,
+        "weight": 35.0
+      },
+      {
+        "arcs": 4,
+        "level": 1,
+        "modularity_after": 0.145306,
+        "modularity_before": 0.116735,
+        "nodes": 2,
+        "weight": 35.0
+      }
+    ]
+  },
+  "stdout_sha256": "9ed57b879d032049648195285e1112d3a1537ab67f7c06916ad2e1934fe98662",
+  "tree": {
+    "block_sizes": [
+      4,
+      2
+    ],
+    "blocks": 2,
+    "communities_per_level": [
+      2,
+      2
+    ],
+    "oracle_modularity_per_level": [
+      0.14530612244897956,
+      0.14530612244897956
+    ],
+    "oracle_quality_per_level": [
+      0.14530612244897956,
+      0.14530612244897956
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+# Python dependencies of the test-suite (not of the library).
+pytest>=7
+numpy>=1.21
+networkx>=2.8
+scikit-learn>=1.0

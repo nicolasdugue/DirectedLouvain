@@ -1,0 +1,43 @@
+{
+  "expect": "ok",
+  "graph": "fractional_weights.txt",
+  "graph_sha256": "34ecee1e3af01bf9241a37eff4b5a32f7241874aae368eb85d0c8c98a94f5373",
+  "id": "fractional_weights",
+  "options": [
+    "-s",
+    "-l",
+    "-1",
+    "-v"
+  ],
+  "returncode": 0,
+  "stderr": {
+    "levels_computed": 1,
+    "modularity": -0.166474,
+    "verbose_levels": [
+      {
+        "arcs": 8,
+        "level": 0,
+        "modularity_after": -0.166474,
+        "modularity_before": -0.166474,
+        "nodes": 6,
+        "weight": 5.1
+      }
+    ]
+  },
+  "stdout_sha256": "4a84f452f9ed0ac471ffa45b014fd11cdf0c8295f7f890f389faf9dc4db6ca2f",
+  "tree": {
+    "block_sizes": [
+      6
+    ],
+    "blocks": 1,
+    "communities_per_level": [
+      6
+    ],
+    "oracle_modularity_per_level": [
+      -0.16647443291041905
+    ],
+    "oracle_quality_per_level": [
+      -0.16647443291041905
+    ]
+  }
+}

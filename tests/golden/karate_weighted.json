@@ -1,0 +1,67 @@
+{
+  "expect": "ok",
+  "graph": "karate_weighted.txt",
+  "graph_sha256": "d64857c9cba7f6186f35ea684be61f7d757c65e9bf8240d26912325d80c507ca",
+  "id": "karate_weighted",
+  "options": [
+    "-s",
+    "-l",
+    "-1",
+    "-v"
+  ],
+  "returncode": 0,
+  "stderr": {
+    "levels_computed": 3,
+    "modularity": 0.460711,
+    "verbose_levels": [
+      {
+        "arcs": 78,
+        "level": 0,
+        "modularity_after": 0.416465,
+        "modularity_before": -0.019734,
+        "nodes": 34,
+        "weight": 231.0
+      },
+      {
+        "arcs": 20,
+        "level": 1,
+        "modularity_after": 0.460711,
+        "modularity_before": 0.416465,
+        "nodes": 7,
+        "weight": 231.0
+      },
+      {
+        "arcs": 8,
+        "level": 2,
+        "modularity_after": 0.460711,
+        "modularity_before": 0.460711,
+        "nodes": 4,
+        "weight": 231.0
+      }
+    ]
+  },
+  "stdout_sha256": "9af342eb97eae0ae8275124e5fea2812714aa72173d823a645b2a4be5b605293",
+  "tree": {
+    "block_sizes": [
+      34,
+      7,
+      4
+    ],
+    "blocks": 3,
+    "communities_per_level": [
+      7,
+      4,
+      4
+    ],
+    "oracle_modularity_per_level": [
+      0.4164652086730008,
+      0.4607110061655516,
+      0.4607110061655516
+    ],
+    "oracle_quality_per_level": [
+      0.4164652086730008,
+      0.4607110061655516,
+      0.4607110061655516
+    ]
+  }
+}

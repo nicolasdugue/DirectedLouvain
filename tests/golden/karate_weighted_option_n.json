@@ -1,0 +1,42 @@
+{
+  "expect": "ok",
+  "graph": "karate_weighted.txt",
+  "graph_sha256": "d64857c9cba7f6186f35ea684be61f7d757c65e9bf8240d26912325d80c507ca",
+  "id": "karate_weighted_option_n",
+  "options": [
+    "-s",
+    "-l",
+    "-1",
+    "-n"
+  ],
+  "returncode": 0,
+  "stderr": {
+    "levels_computed": 3,
+    "modularity": 0.460711,
+    "verbose_levels": []
+  },
+  "stdout_sha256": "5408d68848568a413369c2c0fc5674116ee26db16c152bb745ce6f7d80d56789",
+  "tree": {
+    "block_sizes": [
+      34,
+      7,
+      4
+    ],
+    "blocks": 3,
+    "communities_per_level": [
+      7,
+      4,
+      4
+    ],
+    "oracle_modularity_per_level": [
+      0.41646520867300085,
+      0.4607110061655516,
+      0.4607110061655516
+    ],
+    "oracle_quality_per_level": [
+      0.41646520867300085,
+      0.4607110061655516,
+      0.4607110061655516
+    ]
+  }
+}

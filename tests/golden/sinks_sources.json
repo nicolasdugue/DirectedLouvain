@@ -1,0 +1,37 @@
+{
+  "expect": "ok",
+  "graph": "sinks_sources.txt",
+  "graph_sha256": "a122f72ccb0cbef4834198f11d61bf95ffe41bc8c3f543f0a86b6e5b97461d73",
+  "id": "sinks_sources",
+  "options": [
+    "-s",
+    "-l",
+    "-1"
+  ],
+  "returncode": 0,
+  "stderr": {
+    "levels_computed": 2,
+    "modularity": 0.375,
+    "verbose_levels": []
+  },
+  "stdout_sha256": "8fd5922c092f41d3fb3bebdf0a316b2ae40617620cc62976d20b4123f9f47e52",
+  "tree": {
+    "block_sizes": [
+      7,
+      2
+    ],
+    "blocks": 2,
+    "communities_per_level": [
+      2,
+      2
+    ],
+    "oracle_modularity_per_level": [
+      0.375,
+      0.375
+    ],
+    "oracle_quality_per_level": [
+      0.375,
+      0.375
+    ]
+  }
+}
