@@ -146,16 +146,20 @@ TEST_CASE("KNOWN BUG: binary file round trip loses the weighted flag", "[graph][
     CHECK(h.get_total_weight() == Approx(g.get_total_weight()));
 }
 
-TEST_CASE("KNOWN BUG: weighted neighbour accessors truncate weights to unsigned int", "[graph][!shouldfail]") {
+// Roadmap issue 18: the accessors used to return unsigned int (0.5 -> 0, 2.5 -> 2).
+TEST_CASE("weighted neighbour accessors do not truncate non-integer weights", "[graph]") {
     dltest::TempDir tmp;
     Graph g(tmp.write("half.txt", "0 1 0.5\n1 0 2.5\n"), false, true);
     REQUIRE(g.is_weighted());
-    double sum = 0;
+    double sum = 0, sum_in = 0;
     for (unsigned u = 0; u < g.get_nodes(); ++u) {
         size_t p = g.out_neighbors(u);
         for (unsigned i = 0; i < g.out_degree(u); ++i) sum += g.get_weighted_out_neighbor(p + i);
+        size_t p_in = g.in_neighbors(u);
+        for (unsigned i = 0; i < g.in_degree(u); ++i) sum_in += g.get_weighted_in_neighbor(p_in + i);
     }
-    CHECK(sum == Approx(3.0));  // returns 0 + 2 = 2 today
+    CHECK(sum == Approx(3.0));
+    CHECK(sum_in == Approx(3.0));
 }
 
 TEST_CASE("KNOWN BUG: adjacency-list constructors leave the weighted flag uninitialised", "[graph][.known-bug]") {
