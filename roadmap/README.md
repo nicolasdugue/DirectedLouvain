@@ -36,7 +36,7 @@ Chaque fichier de [`issues/`](issues/) deviendra **une issue GitHub, traitée pa
 | [15](issues/15-visualisation-hierarchie-exports.md) | [#30](https://github.com/nicolasdugue/DirectedLouvain/issues/30) | Visualisation de la hiérarchie et du temps, exports Gephi | P3 | viz | 08, 10, 14 | v1.3 |
 | [16](issues/16-raffinement-leiden-dirige.md) | [#31](https://github.com/nicolasdugue/DirectedLouvain/issues/31) | Raffinement Leiden dirigé | P4 | cpp-core | 00, 01, 02 | v2.0 |
 | [17](issues/17-performance-grands-graphes.md) | [#32](https://github.com/nicolasdugue/DirectedLouvain/issues/32) | Performance et mémoire sur grands graphes (#2, #6) | P4 (17a : P2) | cpp-core | 00, 02, 03 | v2.0 |
-| [21](issues/21-qualite-code-linters.md) | à créer | Formateurs, linters, clang-tidy et CodeQL (non bloquants, puis reformatage unique) | P2 | build, ci | 00, 03 | v1.1 |
+| [21](issues/21-qualite-code-linters.md) | [#47](https://github.com/nicolasdugue/DirectedLouvain/issues/47) | Formateurs, linters, clang-tidy et CodeQL (non bloquants, puis reformatage unique) | P2 | build, ci | 00, 03 | v1.1 |
 
 **Priorités** :
 - **P0** bloquant, avant toute diffusion ;

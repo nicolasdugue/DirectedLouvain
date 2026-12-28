@@ -6,7 +6,7 @@
 | **Type / zone** | `tooling` · `build`, `ci`, `cpp-core`, `python` |
 | **Milestone** | v1.1 – Python installable (étapes 1-2) ; étape 3 au fil de l'eau |
 | **Dépend de** | 00, 03 (CMake, CI) ; étape 2 : fusion de la pile #14 → #36 → … → #40, #41, #42 |
-| **Issue GitHub** | à créer |
+| **Issue GitHub** | [#47](https://github.com/nicolasdugue/DirectedLouvain/issues/47) |
 | **Branche** | `build/21-linters` (étape 1), puis une PR par étape |
 
 ## Problème
