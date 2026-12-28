@@ -175,12 +175,12 @@ class Graph {
             return this->incoming_arcs[index];
         }
 
-        unsigned int get_weighted_out_neighbor(size_t index) {
+        double get_weighted_out_neighbor(size_t index) {
             assert(index < this->arcs);
             return this->outcoming_weights[index];
         }
 
-        unsigned int get_weighted_in_neighbor(size_t index) {
+        double get_weighted_in_neighbor(size_t index) {
             assert(index < this->arcs);
             return this->incoming_weights[index];
         }
