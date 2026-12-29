@@ -10,11 +10,11 @@ Il s'applique à partir du moment où l'issue [00 – Harnais de non-régression
 | Étape | Règle |
 |---|---|
 | **Issue** | Créée sur GitHub à partir du fichier `roadmap/issues/NN-*.md` correspondant (titre, labels, priorité, critères d'acceptation). Le numéro GitHub obtenu est reporté dans l'en-tête du fichier. |
-| **Branche** | `feat/NN-slug`, `fix/NN-slug`, `build/NN-slug` ou `docs/NN-slug`, créée depuis `master` à jour. |
+| **Branche** | `feat/NN-slug`, `fix/NN-slug`, `build/NN-slug` ou `docs/NN-slug`, créée depuis `master` à jour, ou depuis la branche de la PR précédente quand le travail en dépend (PR **empilées**, ordre de fusion dans l'issue [#51](https://github.com/nicolasdugue/DirectedLouvain/issues/51)). |
 | **PR** | Une seule PR par issue, liée par `Closes #<num>`. Si l'issue est trop grosse, on la découpe en sous-issues **avant** de coder (chaque fichier d'issue propose déjà un découpage). |
 | **Taille** | Viser moins de 500 lignes de diff hors fichiers de référence générés. Au-delà, découper. |
 | **Commits** | Messages au format `type(scope): résumé` (`fix(modularity): ...`, `feat(python): ...`, `test: ...`, `build: ...`, `docs: ...`). L'historique doit rester lisible : on squash les commits de type « wip ». |
-| **Merge** | Seulement si la CI est verte **et** après relecture par l'autre mainteneur (N. Dugué / A. Perez). Merge en « squash » ou « rebase », pas de merge commit. |
+| **Merge** | Seulement si la CI est verte **et** après relecture par l'autre mainteneur (N. Dugué / A. Perez). Merge en « squash » ou « rebase » pour une PR isolée. Pour une PR empilée (une autre PR vise sa branche) : la recibler sur `master` juste avant, fusionner avec un **commit de fusion** (un squash ferait réapparaître tous ses commits dans la PR suivante, avec des conflits), et ne supprimer sa branche qu'après avoir reciblé la PR suivante (sinon GitHub ferme cette dernière). |
 
 ### Labels proposés
 - Priorité : `P0-bloquant`, `P1-haute`, `P2-moyenne`, `P3-basse`, `P4-recherche`
