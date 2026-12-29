@@ -11,36 +11,48 @@
   ],
   "returncode": 0,
   "stderr": {
-    "levels_computed": 1,
-    "modularity": -0.166474,
-    "quality": -0.166474,
+    "levels_computed": 2,
+    "modularity": 0.441369,
+    "quality": 0.441369,
     "quality_gamma": 1.0,
     "seed": null,
     "verbose_levels": [
       {
         "arcs": 8,
         "level": 0,
-        "modularity_after": -0.166474,
+        "modularity_after": 0.441369,
         "modularity_before": -0.166474,
         "nodes": 6,
+        "weight": 5.1
+      },
+      {
+        "arcs": 4,
+        "level": 1,
+        "modularity_after": 0.441369,
+        "modularity_before": 0.441369,
+        "nodes": 2,
         "weight": 5.1
       }
     ]
   },
-  "stdout_sha256": "4a84f452f9ed0ac471ffa45b014fd11cdf0c8295f7f890f389faf9dc4db6ca2f",
+  "stdout_sha256": "4c582cf70430bdb85a52583f499fd597f7f1e2a60db4115c67893e859979d538",
   "tree": {
     "block_sizes": [
-      6
+      6,
+      2
     ],
-    "blocks": 1,
+    "blocks": 2,
     "communities_per_level": [
-      6
+      2,
+      2
     ],
     "oracle_modularity_per_level": [
-      -0.16647443291041905
+      0.4413687043444828,
+      0.4413687043444828
     ],
     "oracle_quality_per_level": [
-      -0.16647443291041905
+      0.4413687043444828,
+      0.4413687043444828
     ]
   }
 }

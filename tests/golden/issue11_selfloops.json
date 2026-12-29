@@ -20,7 +20,7 @@
       {
         "arcs": 10,
         "level": 0,
-        "modularity_after": 0.116735,
+        "modularity_after": 0.145306,
         "modularity_before": -0.172653,
         "nodes": 4,
         "weight": 35.0

@@ -170,7 +170,7 @@ void Community::partition_to_graph() {
             for (unsigned int i = 0; i < deg; ++i) {
                 out_neighbor = (this->community_graph)->outcoming_arcs[p + i];
                 out_neighboring_community = renumber[this->node_to_community[out_neighbor]];
-                out_weight = ((this->community_graph)->weighted) ? (this->community_graph)->outcoming_weights[p + i] : 1.f;
+                out_weight = ((this->community_graph)->weighted) ? (this->community_graph)->outcoming_weights[p + i] : 1.0;
 
                 auto it_out = m_out.find(out_neighboring_community);
                 if (it_out == m_out.end())
@@ -186,7 +186,7 @@ void Community::partition_to_graph() {
             for (unsigned int i = 0; i < deg; ++i) {
                 in_neighbor = (this->community_graph)->incoming_arcs[p_in + i];
                 in_neighboring_community = renumber[this->node_to_community[in_neighbor]];
-                in_weight = ((this->community_graph)->weighted) ? (this->community_graph)->incoming_weights[p_in + i] : 1.f;
+                in_weight = ((this->community_graph)->weighted) ? (this->community_graph)->incoming_weights[p_in + i] : 1.0;
 
                 auto it_in = m_in.find(in_neighboring_community);
                 if (it_in == m_in.end())
