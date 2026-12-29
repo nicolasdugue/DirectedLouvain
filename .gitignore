@@ -52,3 +52,9 @@ __pycache__/
 
 # CMake build directory
 /build/
+
+# Python package
+python/directedlouvain/_version.py
+/dist/
+/wheelhouse/
+*.egg-info/

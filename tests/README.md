@@ -57,10 +57,15 @@ Ils sont **documentés, pas corrigés** par l'issue 00. Chacun est verrouillé p
 
 | Bug | Où c'est figé | Issue de roadmap |
 |---|---|---|
-| Poids tronqués en `unsigned int` (`Graph::get_weighted_*_neighbor`) : poids < 1 ignorés, poids non entiers faussés | `test_known_bugs.py`, `test_properties.py` (verbose issue11), `cpp/test_graph.cpp` `[!shouldfail]` | [18](../roadmap/issues/18-troncature-poids.md) |
 | Le cache `.bin` perd l'information « pondéré » : un graphe pondéré relu depuis `.bin` est traité comme non pondéré | `test_properties.py::test_binary_cache_roundtrip[karate_weighted]`, `cpp` `[!shouldfail]` | [19](../roadmap/issues/19-format-bin-pondere.md) |
 | `-p` (partition initiale) : segfault systématique | `cases.json` (`expect: crash`) | [20](../roadmap/issues/20-crashs-robustesse.md) |
 | Graphe vide : segfault | `cases.json` (`expect: crash`) | 20 |
 | `~Community()` sans `run()` : `delete` d'un pointeur non initialisé | `cpp` `[.known-bug]` (caché, comportement indéfini) | 20 |
 | Constructeurs par liste d'adjacence : `weighted` non initialisé | `cpp` `[.known-bug]` | 20 |
 | CLI : fichier absent fait un `abort` (ou un segfault en Release). `-f` / `-g` sans valeur : corrigés par l'issue 03 | `test_cli.py` (xfail) | 20 |
+
+Corrigés depuis (le test reste, sans marqueur, comme test de non-régression) :
+
+| Bug | Test | Issue de roadmap |
+|---|---|---|
+| Poids tronqués en `unsigned int` (`Graph::get_weighted_*_neighbor`) : poids < 1 ignorés, poids non entiers faussés | `test_known_bugs.py`, `test_properties.py` (verbose issue11, invariance d'échelle des poids), `cpp/test_graph.cpp` | [18](../roadmap/issues/18-troncature-poids.md) |

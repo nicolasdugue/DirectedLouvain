@@ -1,7 +1,7 @@
-"""Le module Python (pybind11) donne les mêmes résultats que la CLI (roadmap issue 03).
+"""Le paquet Python donne les mêmes résultats que la CLI (roadmap issues 03 et 04).
 
-Le module est construit par `cmake -B build -DDL_BUILD_PYTHON=ON` dans build/python/.
-Ces tests sont ignorés s'il n'est pas importable (build sans l'option).
+Le paquet vient de `pip install .` (ou d'une wheel), sinon de `cmake -B build -DDL_BUILD_PYTHON=ON`
+(build/python/). Ces tests sont ignorés s'il n'est pas importable.
 Le module affiche ses résultats sur la sortie standard (comportement historique) : on la
 capture avec capfd et on la compare au golden de la CLI.
 """
@@ -13,10 +13,19 @@ import pytest
 from conftest import load_golden
 from dlcli import DATA_DIR, REPO_ROOT, parse_stderr
 
-for candidate in (REPO_ROOT / "build" / "python", REPO_ROOT / "build" / "python" / "Release"):
-    if candidate.is_dir():
-        sys.path.insert(0, str(candidate))
-dl = pytest.importorskip("directedlouvain", reason="module Python non construit (-DDL_BUILD_PYTHON=ON)")
+# Paquet installé (pip install / wheel) en priorité, sinon celui du build CMake (build/python/)
+try:
+    import directedlouvain as dl
+except ImportError:
+    if (REPO_ROOT / "build" / "python").is_dir():
+        sys.path.insert(0, str(REPO_ROOT / "build" / "python"))
+    dl = pytest.importorskip("directedlouvain", reason="paquet Python non construit (-DDL_BUILD_PYTHON=ON ou pip install .)")
+
+
+def test_package_layout():
+    """Le module compilé est directedlouvain._core ; le paquet Python l'enveloppe (issue 04)."""
+    assert dl.Community is dl._core.Community
+    assert isinstance(dl.__version__, str) and dl.__version__
 
 
 def copy_graph(name, tmp_path):

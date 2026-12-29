@@ -10,7 +10,7 @@
 
 namespace py = pybind11;
 
-PYBIND11_MODULE(directedlouvain, dl) {
+PYBIND11_MODULE(_core, dl) {
     py::class_<Community>(dl, "Community")
             .def(py::init([](const string &filename, double precision, double gamma, bool reproducibility,
                              bool renumbering, bool random, py::object seed) {

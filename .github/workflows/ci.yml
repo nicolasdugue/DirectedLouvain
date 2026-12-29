@@ -37,6 +37,12 @@ jobs:
           "$RUNNER_TEMP/prefix/bin/community" -h 2>&1 | grep -q usage
       - name: Deprecated Makefile wrapper still works
         run: make && test -x bin/community
+      - name: pip install . in a clean venv, then the package tests from the installed copy
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install . pytest
+          cd "$RUNNER_TEMP" && DL_PYTHON_ONLY=1 "$RUNNER_TEMP/venv/bin/python" -m pytest -p no:cacheprovider \
+            "$GITHUB_WORKSPACE/tests/test_python_binding.py" -c "$GITHUB_WORKSPACE/pytest.ini"
       - name: Golden files are reproducible
         run: |
           python tests/tools/regen_golden.py

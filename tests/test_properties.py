@@ -56,10 +56,8 @@ REPORTED_DIGITS_TOL = 1e-6
 # Bugs connus sur master@90edb0f, figés en "xfail strict" : le test est censé échouer
 # aujourd'hui. Quand le bug sera corrigé, il passera, pytest signalera "XPASS" comme une
 # erreur, et la PR de correction devra retirer l'entrée (cf. roadmap/issues/18).
-VERBOSE_DRIFT_KNOWN_BUG = {
-    "issue11_selfloops": "KNOWN BUG: non-integer weights (2.5) are truncated in neighbour weights, so the "
-                         "accumulated 'modularity increased to' value drifts from the true Q_d",
-}
+# (issue11_selfloops en est sorti avec la roadmap issue 18 : poids tronqués en entiers.)
+VERBOSE_DRIFT_KNOWN_BUG = {}
 
 
 # =============================================================================
@@ -286,6 +284,29 @@ def test_reproducibility_option_does_not_change_results(case_id, workdir):
     result = run_community(case["graph"], case["options"] + ["-r"], workdir)
     assert result.returncode == 0, result.stderr
     assert result.stdout == golden_stdout
+
+
+WEIGHTED_GRAPHS = ["example_graph.txt", "karate_weighted.txt", "issue11_selfloops_weighted.txt",
+                   "fractional_weights.txt"]
+
+
+@pytest.mark.parametrize("factor", [0.1, 10, 3.7])
+@pytest.mark.parametrize("graph", WEIGHTED_GRAPHS)
+def test_weight_scaling_does_not_change_results(graph, factor, tmp_path):
+    """Multiplier tous les poids par une constante ne change pas la modularité : les groupes
+    trouvés à chaque niveau et la Q affichée doivent donc rester les mêmes (roadmap issue 18 :
+    les poids étaient tronqués en entiers, et le résultat dépendait de leur échelle)."""
+    lines = (DATA_DIR / graph).read_text().splitlines()
+    scaled = "".join(f"{u} {v} {float(w) * factor!r}\n" for u, v, w in (line.split() for line in lines))
+    (tmp_path / "scaled.txt").write_text(scaled)
+    reference = run_community(graph, ["-s", "-l", "-1"], tmp_path / "reference")
+    result = subprocess.run([str(community_binary()), "-f", "scaled.txt", "-s", "-l", "-1"], cwd=tmp_path,
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert [as_groups(p) for p in compose_levels(parse_tree(result.stdout))] == \
+        [as_groups(p) for p in compose_levels(parse_tree(reference.stdout))]
+    assert parse_stderr(result.stderr).modularity == pytest.approx(parse_stderr(reference.stderr).modularity,
+                                                                   abs=REPORTED_DIGITS_TOL)
 
 
 # =============================================================================

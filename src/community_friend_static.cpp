@@ -71,7 +71,7 @@ void list_neighboring_communities(const unsigned int& node, const Community &c, 
         // Fetching neighbors of i, their community and the corresponding degrees
         unsigned int neigh = (c.community_graph)->get_out_neighbor(p + i);
         int neigh_comm = c.get_community(neigh);
-        double neigh_w = ((c.community_graph)->is_weighted()) ? (c.community_graph)->get_weighted_out_neighbor(p + i) : 1.f;
+        double neigh_w = ((c.community_graph)->is_weighted()) ? (c.community_graph)->get_weighted_out_neighbor(p + i) : 1.0;
 
         if (neigh != node) {
             // If the community is discovered for the first time
@@ -91,7 +91,7 @@ void list_neighboring_communities(const unsigned int& node, const Community &c, 
     for (unsigned int i = 0; i < deg_in; ++i) {
         unsigned int neigh_in = (c.community_graph)->get_in_neighbor(p_in + i);
         int neigh_comm_in = c.get_community(neigh_in);
-        double neigh_w_in = ((c.community_graph)->is_weighted()) ? (c.community_graph)->get_weighted_in_neighbor(p_in + i) : 1.f;
+        double neigh_w_in = ((c.community_graph)->is_weighted()) ? (c.community_graph)->get_weighted_in_neighbor(p_in + i) : 1.0;
 
         if (neigh_in != node) {
             if (neighbor_weight[neigh_comm_in] == -1.f) {
