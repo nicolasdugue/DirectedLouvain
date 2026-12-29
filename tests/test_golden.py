@@ -32,4 +32,5 @@ def test_golden(case, workdir):
     assert info.modularity == expected["modularity"]
     assert info.quality == expected.get("quality")
     assert info.quality_gamma == expected.get("quality_gamma")
+    assert info.seed == expected.get("seed")
     assert info.verbose_levels == expected["verbose_levels"]

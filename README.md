@@ -43,8 +43,29 @@ Several options are available, among which:
 + `-n` to indicate that the input graph is correctly numbered (from `0` to `n-1`)
 + `-r` for reproducibility purposes: the renumbered graph is stored on hard drive.
 + `-s` for disabling randomness: the algorithm will consider vertices from `0` to `n-1`
++ `-S <seed>` (`--seed`) seed of the random order of vertices (see [Reproducibility](#reproducibility))
 
 More options and information are provided using `./bin/community`
+
+### Reproducibility
+
+By default vertices are processed in a random order, so two runs may give different
+partitions (this is useful: run the algorithm several times and keep the best partition,
+or study the stability of the communities). Every random run is fully determined by a
+**seed**:
+
+    ./bin/community -f graph.txt -S 42 > graph.tree     # same seed => same result
+    ./bin/community -f graph.txt > graph.tree           # a seed is drawn and printed:
+    # seed: 1234567890123                               # ... on stderr; replay with -S 1234567890123
+
+The generator (`std::mt19937_64`) and the shuffle (a Fisher-Yates implemented in
+`include/rng.hpp`) are fully specified, so a given seed gives the same result with GCC,
+Clang and MSVC, on Linux, macOS and Windows. In Python: `Community(..., random=True, seed=42)`
+and `community.get_seed()`.
+
+`-s` processes vertices in the order `0..n-1` without any randomness (the seed is then
+ignored). It is reproducible too, but this fixed order biases the result; prefer `-S` for
+experiments.
 
 ### Modularity conventions
 

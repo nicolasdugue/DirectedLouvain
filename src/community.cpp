@@ -1,26 +1,34 @@
 #include "../include/community.hpp"
 #include <climits>
 #include <sstream>      // std::ostringstream
-#include <random>       // std::default_random_engine
-#include <chrono>       // std::chrono::system_clock
 
 // Static function renumbering communities from 0 to k-1 (returns k)
 static unsigned int renumber_communities(const Community &c, vector< int > &renumber);
 static void update_levels(const Community &c, vector< vector<int> > &levels, int level);
 
-Community::Community(const string& in_filename, const double precision, const double gamma, bool reproducibility, bool renumbering, bool randomized) {
+Community::Community(const string& in_filename, const double precision, const double gamma, bool reproducibility, bool renumbering, bool randomized)
+    : Community(in_filename, precision, gamma, reproducibility, renumbering, randomized, dl::draw_seed()) {}
+
+Community::Community(const Graph& graph, const double precision, const double gamma, bool reproducibility, bool renumbering, bool randomized)
+    : Community(graph, precision, gamma, reproducibility, renumbering, randomized, dl::draw_seed()) {}
+
+Community::Community(const string& in_filename, const double precision, const double gamma, bool reproducibility, bool renumbering, bool randomized, uint64_t seed) {
     this->g                 = new Graph(in_filename, reproducibility, renumbering);
     this->precision         = precision;
     this->gamma             = gamma;
     this->randomized        = randomized;
+    this->seed              = seed;
+    this->rng.seed(seed);
     init_attributes();
 }
 
-Community::Community(const Graph& graph, const double precision, const double gamma, bool reproducibility, bool renumbering, bool randomized) {
+Community::Community(const Graph& graph, const double precision, const double gamma, bool reproducibility, bool renumbering, bool randomized, uint64_t seed) {
     this->g                 = new Graph(graph);
     this->precision         = precision;
     this->gamma             = gamma;
     this->randomized        = randomized;
+    this->seed              = seed;
+    this->rng.seed(seed);
     init_attributes();
 }
 
@@ -233,11 +241,11 @@ bool Community::one_level(double &modularity) {
     for (unsigned int i = 0; i < size; ++i)
         random_order[i] = i;
 
-    // ... randomized: (Directed) Louvain's algorithm is not deterministic
-    if(randomized) {
-        unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
-        shuffle(random_order.begin(), random_order.end(), std::default_random_engine(seed));
-    }
+    // ... randomized: (Directed) Louvain's algorithm is not deterministic.
+    // The generator is a member seeded once, so the whole run is determined by the seed,
+    // and the shuffle is portable (same result with libstdc++, libc++ and MSVC).
+    if(randomized)
+        dl::portable_shuffle(random_order, this->rng);
 
     // Vectors containing weights and positions of neighboring communities
     vector<double> neighbor_weight(this->size,-1);

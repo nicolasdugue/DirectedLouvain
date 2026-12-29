@@ -18,6 +18,7 @@
 #define COMMUNITY_HPP
 
 #include "graph.hpp"
+#include "rng.hpp"
 
 /** 
  * A structure containing information regarding the arcs within all communities 
@@ -43,6 +44,8 @@ class Community {
         double precision;                       /*!< A real number describing the minimum improvement on modularity to carry on computation */
         double gamma;                           /*!< Define the size of generated clusters. Higher gamma means smaller clusters */
         bool randomized;                        /*!< Use to shuffle or not the process order of nodes */
+        uint64_t seed;                          /*!< Seed of the random generator (drawn if not given, always reported) */
+        dl::rng_t rng;                          /*!< Random generator, seeded once: a run is fully determined by its seed */
 
         vector<int> node_to_community;          /*!< Community to which each node belongs */
         vector < vector<int> > levels;          /*! Hierarchical community structure */
@@ -92,6 +95,15 @@ class Community {
             bool reproducibility=false,
             bool renumbering=false,
             bool randomized=true);
+        //! Same as above, with an explicit seed for the random order of vertices (ignored if randomized is false)
+        Community (
+            const string &filename,
+            const double precision,
+            const double gamma,
+            bool reproducibility,
+            bool renumbering,
+            bool randomized,
+            uint64_t seed);
         //! Constructor from Graph object
         /*! 
          * \param graph             the Graph object 
@@ -109,6 +121,15 @@ class Community {
             bool reproducibility=false,
             bool renumbering=false,
             bool randomized=true);
+        //! Same as above, with an explicit seed for the random order of vertices (ignored if randomized is false)
+        Community (
+            const Graph& graph,
+            const double precision,
+            const double gamma,
+            bool reproducibility,
+            bool renumbering,
+            bool randomized,
+            uint64_t seed);
         //! Destructor
         ~Community(); 
 
@@ -142,6 +163,12 @@ class Community {
 
         //! Member function computing the function actually optimised, i.e. modularity(gamma) with the resolution given to the constructor
         double quality() const;
+
+        //! Seed used for the random order of vertices: passing it back to the constructor replays the run
+        uint64_t get_seed() const { return this->seed; }
+
+        //! Whether vertices are processed in random order
+        bool is_randomized() const { return this->randomized; }
 
         //! Getter for the resolution parameter
         double get_gamma() const { return this->gamma; }

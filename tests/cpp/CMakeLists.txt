@@ -27,7 +27,7 @@ add_library(dl_core STATIC ${DL_ROOT}/src/graph.cpp ${DL_ROOT}/src/community.cpp
 target_include_directories(dl_core PUBLIC ${DL_ROOT}/include)
 target_compile_features(dl_core PUBLIC cxx_std_11)
 
-add_executable(dl_unit_tests test_graph.cpp test_community.cpp)
+add_executable(dl_unit_tests test_graph.cpp test_community.cpp test_rng.cpp)
 target_link_libraries(dl_unit_tests PRIVATE dl_core Catch2::Catch2WithMain)
 target_compile_features(dl_unit_tests PRIVATE cxx_std_17)
 target_compile_definitions(dl_unit_tests PRIVATE DL_TEST_DATA="${DL_ROOT}/tests/data")

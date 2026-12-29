@@ -16,6 +16,7 @@
     "modularity": 0.818855,
     "quality": 0.85321,
     "quality_gamma": 0.5,
+    "seed": null,
     "verbose_levels": []
   },
   "stdout_sha256": "2d5ebd3bf599a1f4b1dd979b18022049fc81943f088a193259b5f20cbcfb5ce4",
