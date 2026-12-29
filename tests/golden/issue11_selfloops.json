@@ -13,8 +13,6 @@
   "stderr": {
     "levels_computed": 2,
     "modularity": 0.145306,
-    "quality": 0.145306,
-    "quality_gamma": 1.0,
     "verbose_levels": [
       {
         "arcs": 10,
@@ -28,7 +26,7 @@
         "arcs": 4,
         "level": 1,
         "modularity_after": 0.145306,
-        "modularity_before": 0.145306,
+        "modularity_before": 0.116735,
         "nodes": 2,
         "weight": 35.0
       }

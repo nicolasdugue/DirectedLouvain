@@ -58,8 +58,6 @@ def summarize(case, result):
     summary["stderr"] = {
         "levels_computed": info.levels_computed,
         "modularity": info.modularity,
-        "quality": info.quality,
-        "quality_gamma": info.quality_gamma,
         "verbose_levels": info.verbose_levels,
     }
     summary["stdout_sha256"] = sha256(result.stdout)
