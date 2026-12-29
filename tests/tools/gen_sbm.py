@@ -41,6 +41,59 @@ def directed_sbm(n, k, avg_out_in, avg_out_out, seed):
     return np.asarray(src), np.asarray(dst), membership
 
 
+def sparse_directed_sbm(n, k, avg_out_in, avg_out_out, seed, exponent=2.5):
+    """Degree-corrected directed SBM in O(n + m): usable up to millions of nodes.
+
+    Every node u gets an out-propensity and an in-propensity theta, drawn from a
+    Pareto law of tail exponent ``exponent`` (0 for homogeneous degrees), capped at
+    sqrt(n) and normalised to mean 1. ``n * avg_out_in`` intra-block arcs and
+    ``n * avg_out_out`` inter-block arcs (Poisson counts) get their source drawn
+    proportionally to theta_out and their target proportionally to theta_in (within
+    the source's block, or among the other blocks). Self-loops and duplicate arcs
+    are dropped, so the average out-degree is slightly below the nominal one.
+
+    Returns (src, dst, membership) as int64 numpy arrays, deterministic in seed.
+    """
+    rng = np.random.Generator(np.random.PCG64(seed))
+    membership = np.arange(n) % k
+
+    def propensity():
+        if not exponent:
+            return np.ones(n)
+        theta = np.minimum(rng.pareto(exponent - 1.0, n) + 1.0, np.sqrt(n))
+        return theta / theta.mean()
+
+    theta_out, theta_in = propensity(), propensity()
+    p_out = theta_out / theta_out.sum()
+
+    # Intra-block arcs: target drawn among the members of the source's block.
+    src_in = rng.choice(n, size=rng.poisson(n * avg_out_in), p=p_out)
+    dst_in = np.empty_like(src_in)
+    blocks = membership[src_in]
+    by_block = np.argsort(blocks, kind="stable")  # rows of block b, in increasing order
+    bounds = np.concatenate([[0], np.cumsum(np.bincount(blocks, minlength=k))])
+    for b in range(k):
+        rows = by_block[bounds[b]:bounds[b + 1]]
+        members = np.arange(b, n, k)
+        weights = theta_in[members]
+        dst_in[rows] = members[rng.choice(len(members), size=len(rows), p=weights / weights.sum())]
+
+    # Inter-block arcs: target drawn over all nodes, redrawn while it falls in the source's block.
+    src_out = rng.choice(n, size=rng.poisson(n * avg_out_out), p=p_out)
+    p_in = theta_in / theta_in.sum()
+    dst_out = rng.choice(n, size=len(src_out), p=p_in)
+    clash = membership[dst_out] == membership[src_out]
+    while k > 1 and clash.any():
+        dst_out[clash] = rng.choice(n, size=int(clash.sum()), p=p_in)
+        clash = membership[dst_out] == membership[src_out]
+
+    src = np.concatenate([src_in, src_out]).astype(np.int64)
+    dst = np.concatenate([dst_in, dst_out]).astype(np.int64)
+    keep = src != dst
+    arcs = np.unique(src[keep] * n + dst[keep])
+    return arcs // n, arcs % n, membership
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--nodes", type=int, required=True)
