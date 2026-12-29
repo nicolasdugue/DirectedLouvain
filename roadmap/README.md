@@ -13,6 +13,10 @@ Chaque fichier de [`issues/`](issues/) deviendra **une issue GitHub, traitée pa
 
 ## Tableau de bord
 
+> **Où en est-on ?** L'ordre de fusion des PR et l'état de chaque issue sont tenus à jour dans l'issue épinglée [#51](https://github.com/nicolasdugue/DirectedLouvain/issues/51), qui fait foi.
+> - Ce tableau est trié par **priorité** (P0 en tête), pas dans l'ordre de traitement : voir « Ordre de mise en œuvre » plus bas.
+> - La ligne « Branche » de chaque fiche donne le nom **prévu**. La branche et la PR n'existent qu'une fois le travail commencé ; il n'y a rien à créer à la main.
+
 | # | GitHub | Évolution | Priorité | Zone | Dépend de | Milestone |
 |---|---|---|---|---|---|---|
 | [00](issues/00-harnais-non-regression.md) | [#15](https://github.com/nicolasdugue/DirectedLouvain/issues/15) | Harnais de non-régression et CI | **P0** | tests, build | — | v1.0 |
@@ -54,7 +58,7 @@ graph LR
   00 --> 18[18 Troncature poids]
   00 --> 19[19 .bin pondéré]
   00 --> 20[20 Crashs]
-  18 --> 01
+  18 -.->|analyse de l'issue 11| 01
   03 --> 04[04 PyPI]
   03 --> 06[06 Entrées mémoire]
   01 --> 07[07 API Python]
@@ -78,10 +82,12 @@ graph LR
   03 --> 17
 ```
 
-## Ordre de mise en œuvre conseillé
-1. **00** seul, en premier : il fige la référence « v0 » sur `90edb0f`.
-2. **18 et 19** (résultats faux) dès que 00 est mergée ; **20** ensuite.
-3. **01, 02 et 03** en parallèle : ils touchent des fichiers distincts (calcul de Q / générateur aléatoire / build). On merge 03 avant 02 pour vérifier le déterminisme multi-OS.
+## Ordre de mise en œuvre
+L'ordre prévu au départ a été ajusté en cours de route ; ci-dessous, ce qui a été fait réellement pour les premières étapes. **L'ordre de fusion des PR fait foi dans l'issue [#51](https://github.com/nicolasdugue/DirectedLouvain/issues/51).**
+
+1. **00** seul, en premier : il fige la référence « v0 » sur `90edb0f` (#14, fusionnée).
+2. **01 → 02 → 03 → 04** en une pile de PR (#36 → #37 → #38 → #39 → #40) : chaque PR part de la branche de la précédente, car elles touchent les mêmes fichiers (`community.cpp`, la CLI, le build). **20c puis 20b/e/g** (#44 → #46) viennent juste après. Les PR indépendantes (#41, #42, #43, #45) partent de la branche de 04.
+3. **18** (#48) a été faite après la pile et fusionnée dans la branche de 04 ; **19** et le reste de **20** ne sont pas encore commencés.
 4. **06 → 07 → 08**, avec **04** en parallèle (packaging) : release **v1.1** sur PyPI dès que 07 est mergée.
 5. **12, puis 10, 14, 09** ; **11** au fil de l'eau.
 6. **05, 13, 15**, puis **17a** (gain mémoire sans risque).
