@@ -50,10 +50,10 @@ jobs:
         include:
           - { name: "Linux x86_64",   id: linux-x86_64,   os: ubuntu-latest }
           - { name: "Linux aarch64",  id: linux-aarch64,  os: ubuntu-24.04-arm }
-          # The Intel macOS runner images (macos-13) are retired: x86_64 wheels are
+          # The macos-13 (Intel) and macos-14 runner images are retired: x86_64 wheels are
           # cross-compiled on Apple Silicon and tested under Rosetta 2.
-          - { name: "macOS x86_64",   id: macos-x86_64,   os: macos-14, archs: x86_64 }
-          - { name: "macOS arm64",    id: macos-arm64,    os: macos-14, archs: arm64 }
+          - { name: "macOS x86_64",   id: macos-x86_64,   os: macos-15, archs: x86_64 }
+          - { name: "macOS arm64",    id: macos-arm64,    os: macos-15, archs: arm64 }
           - { name: "Windows x86_64", id: windows-amd64,  os: windows-latest }
     steps:
       - uses: actions/checkout@v4
