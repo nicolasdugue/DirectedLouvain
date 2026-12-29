@@ -13,7 +13,7 @@ Community::Community(const Graph& graph, const double precision, const double ga
     : Community(graph, precision, gamma, reproducibility, renumbering, randomized, dl::draw_seed()) {}
 
 Community::Community(const string& in_filename, const double precision, const double gamma, bool reproducibility, bool renumbering, bool randomized, uint64_t seed) {
-    this->g                 = new Graph(in_filename, reproducibility, renumbering);
+    this->g.reset(new Graph(in_filename, reproducibility, renumbering));
     this->precision         = precision;
     this->gamma             = gamma;
     this->randomized        = randomized;
@@ -23,7 +23,7 @@ Community::Community(const string& in_filename, const double precision, const do
 }
 
 Community::Community(const Graph& graph, const double precision, const double gamma, bool reproducibility, bool renumbering, bool randomized, uint64_t seed) {
-    this->g                 = new Graph(graph);
+    this->g.reset(new Graph(graph));
     this->precision         = precision;
     this->gamma             = gamma;
     this->randomized        = randomized;
@@ -48,10 +48,8 @@ void Community::init_attributes() {
     }
 }
 
-Community::~Community() {
-    delete this->g;
-    delete this->community_graph;
-}
+// The graphs are owned by unique_ptr members (roadmap issue 20c)
+Community::~Community() {}
 
 /* FIXME: this needs to be tested! */
 void Community::init_partition(string filename) {
@@ -142,7 +140,7 @@ void Community::partition_to_graph() {
         comm_nodes[renumber[this->node_to_community[node]]].push_back(node);
 
     // Computing contracted weighted graph
-    Graph *g2 = new Graph();
+    std::unique_ptr<Graph> g2(new Graph());
     g2->nodes = comm_nodes.size();
     g2->weighted = true;
 
@@ -214,9 +212,8 @@ void Community::partition_to_graph() {
         }
     }
 
-    // Updating graph attribute with computed graph g2
-    delete this->community_graph;
-    this->community_graph = g2;
+    // Updating graph attribute with computed graph g2 (the previous one is freed)
+    this->community_graph = std::move(g2);
 
     // Updating other attributes according to constructed graph g
     this->size           = this->community_graph->nodes;
@@ -350,9 +347,13 @@ int Community::run(bool verbose, const int& display_level, const string& filenam
     vector < int > corres(0);
 
     bool improvement = true;
+    // run() may be called again on the same object: start from scratch, with the same random
+    // sequence, so that a given seed always gives the same result (roadmap issue 20c)
+    this->levels.clear();
+    this->rng.seed(this->seed);
     if (filename_part != "")
         this->init_partition(filename_part);
-    this->community_graph   = new Graph(*(this->g));
+    this->community_graph.reset(new Graph(*(this->g)));
     this->init_attributes();
     do {
         if (verbose) {

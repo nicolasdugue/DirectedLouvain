@@ -72,3 +72,23 @@ def test_levels_are_exposed(tmp_path, capfd):
     assert sorted(last) == list(range(6))
     assert len(set(last.values())) == 2
     assert community.get_level(0) and isinstance(community.get_level(0), dict)
+
+
+def test_run_twice_on_the_same_object(tmp_path, capfd):
+    """run() deux fois sur le même objet (issue 20c) : même résultat, et plus de fuite.
+
+    Le second run() fuyait le dernier graphe agrégé, gardait les niveaux du premier et
+    continuait la suite aléatoire au lieu de la rejouer.
+    """
+    community = dl.Community(copy_graph("karate_weighted.txt", tmp_path), seed=42)
+    capfd.readouterr()
+    levels = [community.run(), community.run()]
+    out, _ = capfd.readouterr()
+    _, stdout = load_golden("karate_weighted_seed42")
+    assert out == stdout + stdout
+    assert levels[0] == levels[1]
+    first = [community.get_level(l) for l in range(levels[0])]
+    q = community.modularity()
+    community.run(display_level=-3)
+    assert [community.get_level(l) for l in range(levels[0])] == first
+    assert community.modularity() == q
