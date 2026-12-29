@@ -4,6 +4,8 @@
     {"id": "example_graph",            "graph": "example_graph.txt",              "options": ["-s", "-l", "-1", "-v"],          "output": "tree",      "description": "examples/graph.txt, weighted, 18k nodes, full hierarchy"},
     {"id": "example_graph_gamma0.5",   "graph": "example_graph.txt",              "options": ["-s", "-l", "-1", "-g", "0.5"],   "output": "tree",      "description": "resolution 0.5 (larger communities)"},
     {"id": "example_graph_gamma2",     "graph": "example_graph.txt",              "options": ["-s", "-l", "-1", "-g", "2"],     "output": "tree",      "description": "resolution 2 (smaller communities)"},
+    {"id": "karate_weighted_gamma0.5_verbose", "graph": "karate_weighted.txt",         "options": ["-s", "-l", "-1", "-v", "-g", "0.5"], "output": "tree", "description": "resolution 0.5 with -v: checks the reported quality and per-level values (roadmap issue 01)"},
+    {"id": "eu_core_gamma2_verbose",   "graph": "eu_core.txt",                    "options": ["-s", "-l", "-1", "-v", "-g", "2"],   "output": "tree",      "description": "resolution 2 with -v (roadmap issue 01)"},
     {"id": "example_graph_precision",  "graph": "example_graph.txt",              "options": ["-s", "-l", "-1", "-q", "0.01"],  "output": "tree",      "description": "coarse stopping threshold -q"},
     {"id": "example_graph_level1",     "graph": "example_graph.txt",              "options": ["-s", "-l", "1"],                 "output": "tree",      "description": "display a single level (-l 1)"},
     {"id": "example_graph_lastlevel",  "graph": "example_graph.txt",              "options": ["-s", "-l", "-2"],                "output": "partition", "description": "last level only (-l -2); frozen as is (see GitHub PR #10 / issue #13 about level offsets)"},

@@ -17,6 +17,7 @@
 #include "../include/community.hpp"
 #include "../include/utils.hpp" 
 #include <chrono>
+#include <sstream>
 
 int main(int argc, char ** argv) {
     auto start = chrono::high_resolution_clock::now();
@@ -37,7 +38,12 @@ int main(int argc, char ** argv) {
     //c->print_level(levels-1);
 
     cerr << levels << "computed" << endl;
+    // Standard directed modularity (gamma = 1): the value to report, independent of the resolution
     cerr << "modularity: " << c->modularity() << endl;
+    // Function actually optimised (equal to the above when gamma = 1)
+    ostringstream gamma_str;
+    gamma_str << c->get_gamma();
+    cerr << "quality (gamma=" << gamma_str.str() << "): " << c->quality() << endl;
     end = chrono::high_resolution_clock::now();
     time_taken = chrono::duration_cast<chrono::nanoseconds>(end - start).count();
     time_taken *= 1e-9;

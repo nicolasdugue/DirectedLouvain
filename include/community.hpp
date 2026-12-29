@@ -130,9 +130,24 @@ class Community {
 
         //! Member function computing the directed modularity of the current partition
         /*!
+         * Generalised directed modularity (Arenas et al. 2007, Dugue & Perez 2022):
+         * Q = sum_c [ w_in(c)/m - gamma * d_out(c) * d_in(c) / m^2 ].
+         * With gamma = 1 (default) this is the standard directed modularity, the value to report;
+         * it does not depend on the resolution used for the optimisation.
+         * \param gamma resolution parameter (default 1)
          * \return the value of directed modularity for the current partition
+         * \sa quality()
          */
-        double modularity();
+        double modularity(double gamma = 1.0) const;
+
+        //! Member function computing the function actually optimised, i.e. modularity(gamma) with the resolution given to the constructor
+        double quality() const;
+
+        //! Getter for the resolution parameter
+        double get_gamma() const { return this->gamma; }
+
+        //! Human-readable name of the optimised function: "modularity" if gamma = 1, "quality (gamma=g)" otherwise
+        string quality_name() const;
 
         //! Member function displaying the current partition (with communities renumbered from 0 to k-1) on standard output
         void display_partition();

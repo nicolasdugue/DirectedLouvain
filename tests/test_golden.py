@@ -30,4 +30,6 @@ def test_golden(case, workdir):
     expected = golden["stderr"]
     assert info.levels_computed == expected["levels_computed"]
     assert info.modularity == expected["modularity"]
+    assert info.quality == expected.get("quality")
+    assert info.quality_gamma == expected.get("quality_gamma")
     assert info.verbose_levels == expected["verbose_levels"]

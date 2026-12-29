@@ -1,5 +1,6 @@
 #include "../include/community.hpp"
 #include <climits>
+#include <sstream>      // std::ostringstream
 #include <random>       // std::default_random_engine
 #include <chrono>       // std::chrono::system_clock
 
@@ -88,17 +89,29 @@ void Community::display() {
     cout << endl;
 }
 
-double Community::modularity() {
+double Community::modularity(double gamma) const {
     double q = 0.;
     double m = g->get_total_weight();
     for (unsigned int i = 0; i < size; ++i) {
         if (this->communities_arcs[i].total_incoming_arcs > 0 || this->communities_arcs[i].total_outcoming_arcs > 0) {
             double total_outcoming_arcs_var     = (this->communities_arcs[i].total_outcoming_arcs) / m;
             double total_incoming_arcs_var      = this->communities_arcs[i].total_incoming_arcs / m;
-            q                                   += this->communities_arcs[i].total_arcs_inside / m - (total_outcoming_arcs_var * total_incoming_arcs_var);
+            q                                   += this->communities_arcs[i].total_arcs_inside / m - gamma * (total_outcoming_arcs_var * total_incoming_arcs_var);
         }
     }
     return q;
+}
+
+double Community::quality() const {
+    return this->modularity(this->gamma);
+}
+
+string Community::quality_name() const {
+    if (this->gamma == 1.)
+        return "modularity";
+    ostringstream name;
+    name << "quality (gamma=" << this->gamma << ")";
+    return name.str();
 }
 
 void Community::display_partition() {
@@ -212,7 +225,8 @@ void Community::partition_to_graph() {
 bool Community::one_level(double &modularity) {
     int nb_moves = 0;
     bool improvement = false;
-    double current_modularity = this->modularity();
+    // The value accumulated with the gains (which include gamma) must start from the same function
+    double current_modularity = this->quality();
 
     // Order in which to proceed nodes of the graph...
     vector < int > random_order(size);
@@ -325,7 +339,6 @@ void Community::print_level(int level) {
 
 int Community::run(bool verbose, const int& display_level, const string& filename_part) {
     int level = 0;
-    double mod = this->modularity();
     vector < int > corres(0);
 
     bool improvement = true;
@@ -342,6 +355,9 @@ int Community::run(bool verbose, const int& display_level, const string& filenam
                 this->community_graph->get_total_weight() << " weight." << endl;
         }
 
+        // Value of the current partition, computed on the current (possibly aggregated) graph
+        double mod = this->quality();
+
         // Directed Louvain: main procedure
         double new_mod = 0;
         improvement = this->one_level(new_mod);
@@ -353,9 +369,7 @@ int Community::run(bool verbose, const int& display_level, const string& filenam
         // Updating the graph to computer hierarchical structure
         this->partition_to_graph();
         if (verbose)
-            cerr << "  modularity increased from " << mod << " to " << new_mod << endl;
-
-        mod = new_mod;
+            cerr << "  " << this->quality_name() << " increased from " << mod << " to " << new_mod << endl;
         // Doing at least one more computation if partition is provided
         if (filename_part != "" && level == 1) 
             improvement = true;

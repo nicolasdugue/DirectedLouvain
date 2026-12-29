@@ -104,12 +104,15 @@ def compose_levels(blocks: List[Block]) -> List[Dict[int, int]]:
 class StderrInfo:
     levels_computed: Optional[int] = None
     modularity: Optional[float] = None
+    quality: Optional[float] = None
+    quality_gamma: Optional[float] = None
     verbose_levels: List[dict] = field(default_factory=list)
 
 
 _LEVEL_RE = re.compile(r"^level (\d+):$")
 _SIZE_RE = re.compile(r"^\s*network size: (\d+) nodes, (\d+) arcs, ([0-9.eE+-]+) weight\.$")
-_MOD_INC_RE = re.compile(r"^\s*modularity increased from ([0-9.eE+-]+) to ([0-9.eE+-]+)$")
+_MOD_INC_RE = re.compile(r"^\s*(?:modularity|quality \(gamma=[0-9.eE+-]+\)) increased from ([0-9.eE+-]+) to ([0-9.eE+-]+)$")
+_QUALITY_RE = re.compile(r"^quality \(gamma=([0-9.eE+-]+)\): ([0-9.eE+-]+)$")
 
 
 def parse_stderr(stderr: str) -> StderrInfo:
@@ -120,6 +123,9 @@ def parse_stderr(stderr: str) -> StderrInfo:
             info.levels_computed = int(line[: -len("computed")])
         elif line.startswith("modularity: "):
             info.modularity = float(line.split(": ", 1)[1])
+        elif _QUALITY_RE.match(line):
+            gamma, value = _QUALITY_RE.match(line).groups()
+            info.quality_gamma, info.quality = float(gamma), float(value)
         elif _LEVEL_RE.match(line):
             info.verbose_levels.append({"level": int(_LEVEL_RE.match(line).group(1))})
         elif _SIZE_RE.match(line) and info.verbose_levels:

@@ -13,6 +13,8 @@
   "stderr": {
     "levels_computed": 4,
     "modularity": 0.829874,
+    "quality": 0.829874,
+    "quality_gamma": 1.0,
     "verbose_levels": [
       {
         "arcs": 23821,

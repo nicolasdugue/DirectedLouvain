@@ -13,6 +13,8 @@
   "stderr": {
     "levels_computed": 3,
     "modularity": 0.460711,
+    "quality": 0.460711,
+    "quality_gamma": 1.0,
     "verbose_levels": []
   },
   "stdout_sha256": "5408d68848568a413369c2c0fc5674116ee26db16c152bb745ce6f7d80d56789",
