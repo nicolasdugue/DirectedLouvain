@@ -1,0 +1,22 @@
+# Weekly update PRs for the pinned CI actions and the Python dependencies (roadmap issue 21).
+# pre-commit hook revisions are bumped by hand (`pre-commit autoupdate`): clang-format is pinned
+# to 18 on purpose, so that the formatting does not change under our feet.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directories:
+      - /          # pyproject.toml (build-system requirements)
+      - /tests     # tests/requirements.txt
+    schedule:
+      interval: weekly
+    groups:
+      python:
+        patterns: ["*"]

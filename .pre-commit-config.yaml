@@ -1,0 +1,60 @@
+# Code-quality hooks (roadmap issue 21).
+#
+#   pip install pre-commit
+#   pre-commit install                       # run on every commit (optional)
+#   pre-commit run --all-files               # what the `lint` CI job runs
+#
+# Step 1 of issue 21: advisory only. The formatters (clang-format, ruff format) are run in
+# check mode on the existing code until the one-shot reformatting commit (step 2); before that,
+# commit with `--no-verify` or `SKIP=clang-format,ruff-format git commit` if you installed the hook.
+#
+# Never touched: generated HTML docs, golden outputs and input graphs (byte-exact test data),
+# the legacy notebooks, and the licence text (kept verbatim).
+exclude: |
+  (?x)^(
+      docs/html/.*
+    | tests/golden/.*
+    | tests/data/.*
+    | examples/.*\.txt
+    | python-binding/notebook/.*
+    | .*\.ipynb
+    | LICENSE
+  )$
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: check-yaml
+        # conda recipes are Jinja templates, not plain YAML (packaging/conda-forge, issue 05)
+        exclude: ^packaging/conda-forge/meta\.yaml$
+      - id: check-added-large-files
+        args: [--maxkb=512]
+      - id: check-merge-conflict
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+        name: ruff (lint)
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff (format check)
+        types_or: [python, pyi]   # not the Python snippets of roadmap/*.md
+        args: [--check, --diff]
+
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v18.1.8
+    hooks:
+      - id: clang-format
+        name: clang-format (check)
+        types_or: [c++, c]
+        args: [--dry-run, --Werror]
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint

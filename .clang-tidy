@@ -1,0 +1,31 @@
+# clang-tidy 18 — roadmap issue 21.
+# Advisory for now (WarningsAsErrors is empty, the CI job is continue-on-error).
+# Findings are fixed progressively (issue 21, step 3), then promoted to errors check by check.
+#
+#   cmake -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+#   clang-tidy -p build src/community.cpp src/graph.cpp src/hierarchy.cpp src/main.cpp src/pybind_main.cpp
+#
+# Only the translation units of compile_commands.json are analysed: src/*_friend_static.cpp are
+# #included by graph.cpp / community.cpp, hence src/ in HeaderFilterRegex.
+#
+# Disabled as noise for this code base:
+#   bugprone-easily-swappable-parameters  every (bool, bool, bool) constructor; an API change (issue 07)
+#   bugprone-suspicious-include           the *_friend_static.cpp includes are deliberate
+#   performance-avoid-endl                std::endl is used for progress output that must be flushed
+#
+# misc-include-cleaner is kept on purpose: unused includes (<sys/mman.h>) and headers only
+# reached transitively are what broke the MSVC build (issue 03).
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-suspicious-include,
+  performance-*,
+  -performance-avoid-endl,
+  cert-err34-c,
+  misc-include-cleaner,
+  modernize-use-nullptr,
+  modernize-use-override
+WarningsAsErrors: ''
+HeaderFilterRegex: '(include/|src/).*'
+FormatStyle: none

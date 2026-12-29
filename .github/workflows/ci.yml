@@ -122,6 +122,45 @@ jobs:
       - name: Sanitized C++ unit tests
         run: ctest --test-dir build --output-on-failure
 
+  lint:
+    # Advisory until the one-shot reformatting (roadmap issue 21, step 2): a failure here
+    # does not fail the workflow. Same hooks locally: `pre-commit run --all-files`.
+    name: Lint (pre-commit, clang-tidy; non-blocking)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+      - name: Install pre-commit and clang-tidy 18
+        run: pip install pre-commit "clang-tidy==18.1.8"
+      - name: pre-commit (whitespace, YAML, ruff, clang-format, actionlint)
+        run: pre-commit run --all-files --show-diff-on-failure --color always
+      - name: Configure (compile_commands.json for clang-tidy)
+        if: ${{ !cancelled() }}
+        run: cmake -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DDL_BUILD_PYTHON=ON -DPython3_EXECUTABLE="$(which python)"
+      - name: clang-tidy on the translation units of src/
+        if: ${{ !cancelled() }}
+        run: |
+          # *_friend_static.cpp are #included by graph.cpp / community.cpp (see .clang-tidy)
+          jq -r --arg src "$PWD/src/" '.[].file | select(startswith($src))' build/compile_commands.json \
+            | sort -u > tidy-files.txt
+          xargs clang-tidy -p build --quiet < tidy-files.txt 2>&1 | tee clang-tidy.log
+          {
+            echo "### clang-tidy findings (unique locations, per check)"
+            echo '```'
+            grep -E 'warning: .*\]$' clang-tidy.log | sort -u | grep -oE '\[[a-z0-9.,-]+\]$' | sort | uniq -c | sort -rn || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   slow:
     name: Statistical tests (nightly)
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
